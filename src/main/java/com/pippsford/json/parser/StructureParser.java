@@ -1,21 +1,19 @@
 package com.pippsford.json.parser;
 
-import java.math.BigDecimal;
-import java.util.Map.Entry;
-import java.util.stream.Stream;
-
 import com.pippsford.json.CJArray;
 import com.pippsford.json.CJObject;
 import com.pippsford.json.Canonical;
+import com.pippsford.json.io.Location;
 import jakarta.json.JsonArray;
 import jakarta.json.JsonObject;
+import jakarta.json.JsonStructure;
 import jakarta.json.JsonValue;
 import jakarta.json.JsonValue.ValueType;
 import jakarta.json.stream.JsonLocation;
-import jakarta.json.stream.JsonParser;
 import jakarta.json.stream.JsonParser.Event;
-
-import com.pippsford.json.io.Location;
+import java.math.BigDecimal;
+import java.util.Map.Entry;
+import java.util.stream.Stream;
 
 /**
  * Parse a JSON structure.
@@ -54,6 +52,27 @@ public class StructureParser extends BaseIterator<Event> implements CJParser {
   public StructureParser(JsonArray array) {
     delegate = new ArrayWalker(null, array);
     firstEvent = Event.START_ARRAY;
+  }
+
+
+  /**
+   * New instance generating events from walking a JSON structure.
+   *
+   * @param structure the structure to walk
+   */
+  public StructureParser(JsonStructure structure) {
+    switch (structure.getValueType()) {
+      case OBJECT:
+        delegate = new ObjectWalker(null, (JsonObject) structure);
+        firstEvent = Event.START_OBJECT;
+        break;
+      case ARRAY:
+        delegate = new ArrayWalker(null, (JsonArray) structure);
+        firstEvent = Event.START_ARRAY;
+        break;
+      default:
+        throw new IllegalArgumentException("Invalid structure type " + structure.getValueType());
+    }
   }
 
 
@@ -96,14 +115,18 @@ public class StructureParser extends BaseIterator<Event> implements CJParser {
         structureTag = structureTag.parent;
         delegate = delegate.getParent();
         break;
-      case START_ARRAY:
-        delegate = new ArrayWalker(delegate, delegate.getArray());
+      case START_ARRAY: {
+        CJArray array = delegate.getArray();
+        delegate = new ArrayWalker(delegate, array);
         structureTag = new StructureTag(structureTag);
         break;
-      case START_OBJECT:
-        delegate = new ObjectWalker(delegate, delegate.getObject());
+      }
+      case START_OBJECT: {
+        CJObject object = delegate.getObject();
+        delegate = new ObjectWalker(delegate, object);
         structureTag = new StructureTag(structureTag);
         break;
+      }
       default:
         // do nothing
         break;

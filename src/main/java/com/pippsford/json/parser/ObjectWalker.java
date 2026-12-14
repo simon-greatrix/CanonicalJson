@@ -24,10 +24,10 @@ class ObjectWalker extends WalkingParser {
   private boolean isKey = false;
 
 
-  ObjectWalker(WalkingParser delegate, JsonObject object) {
-    super(delegate, object.size(), Event.END_OBJECT);
+  ObjectWalker(WalkingParser parent, JsonObject object) {
+    super(parent, object.size(), Event.END_OBJECT);
     this.object = object;
-    keys = object.keySet().toArray(new String[0]);
+    keys = object.keySet().toArray(String[]::new);
   }
 
 

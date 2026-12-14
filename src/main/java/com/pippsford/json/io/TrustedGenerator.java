@@ -1,14 +1,13 @@
 package com.pippsford.json.io;
 
-import com.pippsford.json.primitive.CodePointOrder;
-import jakarta.json.JsonValue.ValueType;
-import jakarta.json.stream.JsonGenerationException;
-
 import com.pippsford.json.CJArray;
 import com.pippsford.json.CJObject;
 import com.pippsford.json.Canonical;
 import com.pippsford.json.primitive.CJBase;
 import com.pippsford.json.primitive.CJNull;
+import com.pippsford.json.primitive.CodePointOrder;
+import jakarta.json.JsonValue.ValueType;
+import jakarta.json.stream.JsonGenerationException;
 
 /**
  * A trusted generator passes the JSON on to a formatter immediately. If the keys of an object are out of sequence, an exception will be raised.
@@ -17,95 +16,89 @@ import com.pippsford.json.primitive.CJNull;
  */
 class TrustedGenerator implements Generator<TrustedGenerator> {
 
-  interface Context {
-
-    Context writeEnd();
-
-    void writeKey(String key);
-
-    void writeStructure();
-
-    void writeValue(CJBase canonical);
-
-  }
-
-
-
-  class ArrayContext implements Context {
-
-    private final Context parent;
+  protected class ArrayContext extends GeneratorContext {
 
     private boolean writtenFirst = false;
 
 
-    ArrayContext(Context parent) {
-      this.parent = parent;
+    protected ArrayContext(GeneratorContext parent) {
+      super(parent);
       formatter.writeArrayStart();
     }
 
 
     @Override
-    public Context writeEnd() {
+    protected void prepareForValue() {
+      if (writtenFirst) {
+        formatter.writeComma();
+      } else {
+        writtenFirst = true;
+      }
+    }
+
+
+    @Override
+    protected GeneratorContext writeEnd() {
       formatter.writeArrayEnd();
       return parent;
     }
 
 
     @Override
-    public void writeKey(String key) {
+    protected void writeKey(String key) {
       throw new JsonGenerationException("Cannot write key in array context");
     }
 
 
-    public void writeStructure() {
-      if (writtenFirst) {
-        formatter.writeComma();
-      } else {
-        writtenFirst = true;
-      }
-    }
-
-
+    /**
+     * {@inheritDoc}
+     * Note: The value must be an instance of CJBase.
+     */
     @Override
-    public void writeValue(CJBase canonical) {
-      if (writtenFirst) {
-        formatter.writeComma();
-      } else {
-        writtenFirst = true;
-      }
-      formatter.write(canonical);
+    protected void writeValue(Canonical canonical) {
+      prepareForValue();
+      setWriting(canonical);
+      formatter.write((CJBase) canonical);
+      setWriting(null);
     }
 
   }
 
 
 
-  class ObjectContext implements Context {
+  protected class ObjectContext extends GeneratorContext {
 
-    private final Context parent;
+    protected String lastKey = null;
 
-    boolean writtenKey = false;
+    protected boolean writtenFirst = false;
 
-    private String lastKey = null;
-
-    private boolean writtenFirst = false;
+    protected boolean writtenKey = false;
 
 
-    ObjectContext(Context parent) {
-      this.parent = parent;
+    protected ObjectContext(GeneratorContext parent) {
+      super(parent);
       formatter.writeObjectStart();
     }
 
 
     @Override
-    public Context writeEnd() {
+    protected void prepareForValue() {
+      if (!writtenKey) {
+        throw new JsonGenerationException("Cannot write value in object context without key");
+      }
+      writtenKey = false;
+    }
+
+
+    @Override
+    protected GeneratorContext writeEnd() {
       formatter.writeObjectEnd();
       return parent;
     }
 
 
     @Override
-    public void writeKey(String key) {
+    protected void writeKey(String key) {
       if (writtenKey) {
         throw new JsonGenerationException("Cannot write key twice in object context");
       }
@@ -124,60 +117,62 @@ class TrustedGenerator implements Generator<TrustedGenerator> {
     }
 
 
+    /**
+     * {@inheritDoc}
+     * Note: The value must be an instance of CJBase.
+     */
     @Override
-    public void writeStructure() {
-      if (!writtenKey) {
-        throw new JsonGenerationException("Cannot write value in object context without key");
-      }
-      writtenKey = false;
-    }
-
-
-    @Override
-    public void writeValue(CJBase canonical) {
-      if (!writtenKey) {
-        throw new JsonGenerationException("Cannot write value in object context without key");
-      }
-      formatter.write(canonical);
-      writtenKey = false;
+    protected void writeValue(Canonical canonical) {
+      prepareForValue();
+      setWriting(canonical);
+      formatter.write((CJBase) canonical);
+      setWriting(null);
     }
 
   }
 
 
 
-  class RootContext implements Context {
+  protected class RootContext extends GeneratorContext {
 
-    boolean hasWritten = false;
+    protected boolean hasWritten = false;
 
 
-    public Context writeEnd() {
+    protected RootContext() {
+      super(null);
+    }
+
+
+    @Override
+    protected void prepareForValue() {
+      if (hasWritten) {
+        throw new JsonGenerationException("Cannot write multiple values in root context");
+      }
+      hasWritten = true;
+    }
+
+
+    protected GeneratorContext writeEnd() {
       throw new JsonGenerationException("Cannot write end in root context");
     }
 
 
     @Override
-    public void writeKey(String key) {
+    protected void writeKey(String key) {
       throw new JsonGenerationException("Cannot write key in root context");
     }
 
 
+    /**
+     * {@inheritDoc}
+     * Note: The value must be an instance of CJBase.
+     */
     @Override
-    public void writeStructure() {
-      if (hasWritten) {
-        throw new JsonGenerationException("Cannot write multiple values in root context");
-      }
-      hasWritten = true;
-    }
-
-
-    @Override
-    public void writeValue(CJBase value) {
-      if (hasWritten) {
-        throw new JsonGenerationException("Cannot write multiple values in root context");
-      }
-      hasWritten = true;
-      formatter.write(value);
+    protected void writeValue(Canonical value) {
+      prepareForValue();
+      setWriting(value);
+      formatter.write((CJBase) value);
+      setWriting(null);
     }
 
   }
@@ -186,7 +181,7 @@ class TrustedGenerator implements Generator<TrustedGenerator> {
 
   private final Formatter formatter;
 
-  private Context context = new RootContext();
+  private GeneratorContext context = new RootContext();
 
 
   TrustedGenerator(Formatter formatter) {
@@ -215,17 +210,21 @@ class TrustedGenerator implements Generator<TrustedGenerator> {
     if (value == null) {
       context.writeValue(CJNull.NULL);
     } else if (value instanceof CJBase) {
-      context.writeValue((CJBase) value);
+      context.writeValue(value);
     } else if (value.getValueType() == ValueType.ARRAY) {
+      context.setWriting(value);
       CJArray cjArray = (CJArray) value;
       writeStartArray();
       cjArray.canonicalForEach(this::write);
       writeEnd();
+      context.setWriting(null);
     } else {
+      context.setWriting(value);
       CJObject cjObject = (CJObject) value;
       writeStartObject();
       cjObject.canonicalForEach(this::write);
       writeEnd();
+      context.setWriting(null);
     }
     return this;
   }
@@ -247,7 +246,7 @@ class TrustedGenerator implements Generator<TrustedGenerator> {
 
   @Override
   public TrustedGenerator writeStartArray() {
-    context.writeStructure();
+    context.prepareForValue();
     context = new ArrayContext(context);
     return this;
   }
@@ -255,7 +254,7 @@ class TrustedGenerator implements Generator<TrustedGenerator> {
 
   @Override
   public TrustedGenerator writeStartObject() {
-    context.writeStructure();
+    context.prepareForValue();
     context = new ObjectContext(context);
     return this;
   }

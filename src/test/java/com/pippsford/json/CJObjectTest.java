@@ -11,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
+import com.pippsford.json.exception.RecursiveValueException;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.AbstractMap.SimpleEntry;
@@ -45,6 +46,34 @@ import com.pippsford.json.primitive.numbers.CJNumber;
 public class CJObjectTest {
 
   private final CJObject json = new CJObject();
+
+  @Test
+  public void toStringRecursion1() {
+    // Object refers to itself
+    CJObject o2 = new CJObject();
+    o2.put("recursion", o2);
+    assertThrows(RecursiveValueException.class, o2::toString);
+  }
+
+  @Test
+  public void toStringRecursion2() {
+    // Object contains an array that contains the root
+    CJObject o2 = new CJObject();
+    CJArray array = new CJArray();
+    array.add(o2);
+    o2.put("array", array);
+    assertThrows(RecursiveValueException.class, o2::toString);
+  }
+
+  @Test
+  public void toStringRecursion3() {
+    // Object contains an object that contains the root
+    CJObject o1 = new CJObject();
+    CJObject o2 = new CJObject();
+    o1.put("recursion", o2);
+    o2.put("recursion", o1);
+    assertThrows(RecursiveValueException.class, o1::toString);
+  }
 
 
   @Test

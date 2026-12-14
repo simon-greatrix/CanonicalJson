@@ -601,6 +601,16 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
   }
 
 
+  /**
+   * A twin-constructor, which allows a sub-class to share the backing map. Changes to either instance will affect the other instance.
+   *
+   * @param twin the CJObject whose backing map the new instance will share.
+   */
+  protected CJObject(CJObject twin) {
+    myMap = twin.myMap;
+  }
+
+
   private CJObject(NavigableMap<String, Canonical> map, boolean makeCopy) {
     this(map, makeCopy, Function.identity());
   }
@@ -1940,7 +1950,6 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    * @return the Boolean removed
    */
   @Nullable
-  @SuppressFBWarnings("NP_BOOLEAN_RETURN_NULL")
   public Boolean removeBoolean(String key) {
     Canonical canonical = getCanonical(key);
     if (canonical == null || !IS_BOOLEAN.contains(canonical.getValueType())) {

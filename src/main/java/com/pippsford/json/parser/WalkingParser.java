@@ -1,15 +1,15 @@
 package com.pippsford.json.parser;
 
-import java.math.BigDecimal;
-
 import com.pippsford.json.CJArray;
 import com.pippsford.json.CJObject;
 import com.pippsford.json.Canonical;
+import com.pippsford.json.exception.RecursiveValueException;
 import jakarta.json.JsonNumber;
 import jakarta.json.JsonString;
 import jakarta.json.JsonValue;
 import jakarta.json.JsonValue.ValueType;
 import jakarta.json.stream.JsonParser.Event;
+import java.math.BigDecimal;
 
 /**
  * Walk through a parse returning the events.
@@ -39,6 +39,9 @@ abstract class WalkingParser extends BaseIterator<Event> {
   @Override
   protected boolean checkNext() {
     if (doingContent) {
+      if (isRecursing()) {
+        throw new RecursiveValueException(primaryObject().getValueType().name());
+      }
       doingContent = checkNextImpl();
       return true;
     }
@@ -57,24 +60,18 @@ abstract class WalkingParser extends BaseIterator<Event> {
 
 
   protected Event eventForType(JsonValue value) {
-    switch (value.getValueType()) {
-      case OBJECT:
-        return Event.START_OBJECT;
-      case ARRAY:
-        return Event.START_ARRAY;
-      case STRING:
-        return Event.VALUE_STRING;
-      case NUMBER:
-        return Event.VALUE_NUMBER;
-      case TRUE:
-        return Event.VALUE_TRUE;
-      case FALSE:
-        return Event.VALUE_FALSE;
-      case NULL:
-        return Event.VALUE_NULL;
-      default:
-        throw new IllegalStateException("Unknown value type: " + value.getValueType());
-    }
+    return switch (value.getValueType()) {
+      case OBJECT -> Event.START_OBJECT;
+      case ARRAY -> Event.START_ARRAY;
+      case STRING -> Event.VALUE_STRING;
+      case NUMBER -> Event.VALUE_NUMBER;
+      case TRUE -> Event.VALUE_TRUE;
+      case FALSE -> Event.VALUE_FALSE;
+      case NULL -> Event.VALUE_NULL;
+
+      // Retain default branch in-case the enumeration is changed in the future.
+      default -> throw new IllegalStateException("Unknown value type: " + value.getValueType());
+    };
   }
 
 
@@ -149,6 +146,34 @@ abstract class WalkingParser extends BaseIterator<Event> {
 
   public boolean isIntegralNumber() {
     return getNumber().isIntegral();
+  }
+
+
+  /**
+   * Call this method immediately after a START_OBJECT or START_ARRAY event to detect if the new structure is an ancestor of itself. Continuing into the
+   * structure would start an infinite loop, so the parser will throw a {@link RecursiveValueException} if that happens.
+   *
+   * @return true if a self-referential structure is detected
+   */
+  public boolean isRecursing() {
+    // It is forbidden to walk into a recursive structure, so we can only detect it before we start the walk.
+    if (index != -1) {
+      return false;
+    }
+
+    // Scan up the structure hierarchy looking for a match
+    JsonValue v = primaryObject();
+    WalkingParser p = parent;
+    while (p != null) {
+      if (v == p.primaryObject()) {
+        // Found a loop
+        return true;
+      }
+      p = p.parent;
+    }
+
+    // Not recursing
+    return false;
   }
 
 

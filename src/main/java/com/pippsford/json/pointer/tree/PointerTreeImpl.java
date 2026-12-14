@@ -1,16 +1,16 @@
 package com.pippsford.json.pointer.tree;
 
-import java.util.Collections;
-import java.util.List;
+import com.pippsford.json.Canonical;
+import com.pippsford.json.pointer.JsonExtendedPointer;
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import jakarta.json.JsonArray;
 import jakarta.json.JsonObject;
 import jakarta.json.JsonStructure;
 import jakarta.json.JsonValue;
-
-import com.pippsford.json.Canonical;
-import com.pippsford.json.pointer.JsonExtendedPointer;
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
 
 /**
  * An implementation of a Pointer Tree.
@@ -30,7 +30,10 @@ public class PointerTreeImpl implements PointerTree {
     this.pointers = pointers;
     filter = new FilterTree();
     for (JsonExtendedPointer p : pointers) {
-      filter.add(p.getPathElement());
+      filter.add(Objects.requireNonNull(
+          p.getPathElement(),
+          "Cannot include root in general pointer tree - use PointerRootTree instead."
+      ));
     }
   }
 

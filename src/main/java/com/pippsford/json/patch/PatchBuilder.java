@@ -1,16 +1,5 @@
 package com.pippsford.json.patch;
 
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
-
-import jakarta.annotation.Nonnull;
-import jakarta.annotation.Nullable;
-import jakarta.json.JsonArray;
-import jakarta.json.JsonPatch;
-import jakarta.json.JsonPatchBuilder;
-import jakarta.json.JsonValue;
-
 import com.pippsford.json.patch.ops.Add;
 import com.pippsford.json.patch.ops.Copy;
 import com.pippsford.json.patch.ops.Move;
@@ -19,9 +8,18 @@ import com.pippsford.json.patch.ops.Replace;
 import com.pippsford.json.patch.ops.Test;
 import com.pippsford.json.pointer.PointerFactory;
 import com.pippsford.json.primitive.CJFalse;
+import com.pippsford.json.primitive.CJNull;
 import com.pippsford.json.primitive.CJString;
 import com.pippsford.json.primitive.CJTrue;
 import com.pippsford.json.primitive.numbers.CJNumber;
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
+import jakarta.json.JsonArray;
+import jakarta.json.JsonPatchBuilder;
+import jakarta.json.JsonValue;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
 
 /**
  * Builder for JSON patches.
@@ -230,6 +228,10 @@ public class PatchBuilder implements JsonPatchBuilder, Iterable<PatchOperation> 
 
   @Override
   public PatchBuilder test(@Nonnull String path, @Nullable String value) {
+    if (value == null) {
+      return test(path, CJNull.NULL);
+    }
+
     operationList.add(Test.testValue(PointerFactory.create(path), CJString.create(value)));
     return this;
   }

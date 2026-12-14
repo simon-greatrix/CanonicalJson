@@ -6,31 +6,31 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
+import com.pippsford.json.CJArray;
+import com.pippsford.json.CJObject;
+import com.pippsford.json.builder.ArrayBuilder;
+import com.pippsford.json.builder.ObjectBuilder;
+import com.pippsford.json.exception.RecursiveValueException;
+import com.pippsford.json.io.Location;
+import jakarta.json.JsonArray;
+import jakarta.json.JsonObject;
+import jakarta.json.JsonStructure;
+import jakarta.json.JsonValue;
+import jakarta.json.JsonValue.ValueType;
+import jakarta.json.stream.JsonParser;
+import jakarta.json.stream.JsonParser.Event;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map.Entry;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import jakarta.json.JsonArray;
-import jakarta.json.JsonObject;
-import jakarta.json.JsonValue;
-import jakarta.json.JsonValue.ValueType;
-import jakarta.json.stream.JsonParser;
-import jakarta.json.stream.JsonParser.Event;
-
 import org.junit.jupiter.api.Test;
-
-import com.pippsford.json.CJObject;
-import com.pippsford.json.builder.ArrayBuilder;
-import com.pippsford.json.builder.ObjectBuilder;
-import com.pippsford.json.io.Location;
 
 /**
  * @author Simon Greatrix on 17/01/2020.
  */
 public class StructureParserTest {
-
 
   @Test
   public void close() {
@@ -295,6 +295,81 @@ public class StructureParserTest {
     List<JsonValue> jvs = stream.collect(Collectors.toList());
     assertEquals(1, jvs.size());
     assertTrue(jvs.get(0) instanceof CJObject);
+  }
+
+
+  @Test
+  public void recurse1() {
+    CJObject o1 = new CJObject();
+    o1.put("recurse", o1);
+    assertThrows(RecursiveValueException.class, () -> scan(o1));
+
+    StructureParser p = new StructureParser(o1);
+    assertTrue(p.hasNext());
+    assertEquals(Event.START_OBJECT, p.next());
+    assertTrue(p.hasNext());
+    assertEquals(Event.KEY_NAME, p.next());
+    assertTrue(p.hasNext());
+    assertEquals(Event.START_OBJECT, p.next());
+    assertThrows(RecursiveValueException.class, p::hasNext);
+    p.skipObject();
+    assertTrue(p.hasNext());
+    assertEquals(Event.END_OBJECT, p.next());
+    assertFalse(p.hasNext());
+  }
+
+
+  @Test
+  public void recurse2() {
+    CJArray a1 = new CJArray();
+    a1.add(a1);
+    assertThrows(RecursiveValueException.class, () -> scan(a1));
+
+    StructureParser p = new StructureParser(a1);
+    assertTrue(p.hasNext());
+    assertEquals(Event.START_ARRAY, p.next());
+    assertTrue(p.hasNext());
+    assertEquals(Event.START_ARRAY, p.next());
+    assertThrows(RecursiveValueException.class, p::hasNext);
+    p.skipArray();
+    assertTrue(p.hasNext());
+    assertEquals(Event.END_ARRAY, p.next());
+    assertFalse(p.hasNext());
+  }
+
+
+  @Test
+  public void recurse3() {
+    CJObject o1 = new CJObject();
+    CJArray a1 = new CJArray();
+    a1.add(o1);
+    o1.put("recurse", a1);
+    assertThrows(RecursiveValueException.class, () -> scan(a1));
+  }
+
+
+  @Test
+  public void recurse4() {
+    CJObject o1 = new CJObject();
+    CJArray a1 = new CJArray();
+    o1.put("recurse", a1);
+    a1.add(o1);
+    assertThrows(RecursiveValueException.class, () -> scan(o1));
+  }
+
+
+  private void scan(JsonStructure structure) {
+    int count = 100;
+    try (StructureParser parser = new StructureParser(structure)) {
+      while (parser.hasNext()) {
+        parser.next();
+        count--;
+        if (count == 0) {
+          fail("Did not detect recursion");
+        }
+      }
+    }
+
   }
 
 

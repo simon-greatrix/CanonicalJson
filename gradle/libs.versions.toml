@@ -1,0 +1,40 @@
+[versions]
+com-fasterxml-jackson-core = "2.23.0"
+com-h3xstream-findsecbugs = "1.14.0"
+com-github-spotbugs-annotations = "4.10.3"
+jakarta-annotation-api = "3.0.0"
+jakarta-json-api = "2.1.3"
+org-apache-commons-collections4 = "4.6.0"
+org-junit-jupiter = "6.1.3"
+org-mockito-junit-jupiter = "5.23.0"
+org-springframework-boot = "4.2.0"
+tools-jackson-core = "3.3.0"
+org-mockito-core = "5.25.0"
+
+gitVersionPlugin = '5.2.0'
+owaspPlugin = '13.1.0'
+spotbugsPlugin = '6.5.15'
+
+[libraries]
+com-github-spotbugs-annotations = { module = "com.github.spotbugs:spotbugs-annotations", version.ref = "com-github-spotbugs-annotations" }
+com-h3xstream-findsecbugs-plugin = { module = "com.h3xstream.findsecbugs:findsecbugs-plugin", version.ref = "com-h3xstream-findsecbugs" }
+com-fasterxml-jackson-core = { module = "com.fasterxml.jackson.core:jackson-core", version.ref = "com-fasterxml-jackson-core" }
+com-fasterxml-jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind", version.ref = "com-fasterxml-jackson-core" }
+com-fasterxml-jackson-smile = { module = "com.fasterxml.jackson.dataformat:jackson-dataformat-smile", version.ref = "com-fasterxml-jackson-core" }
+jakarta-annotation-api = { module = "jakarta.annotation:jakarta.annotation-api", version.ref = "jakarta-annotation-api" }
+jakarta-json-api = { module = "jakarta.json:jakarta.json-api", version.ref = "jakarta-json-api" }
+org-apache-commons-collections4 = { module = "org.apache.commons:commons-collections4", version.ref = "org-apache-commons-collections4" }
+org-junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref="org-junit-jupiter"}
+org-mockito-core = { module = "org.mockito:mockito-core", version.ref = "org-mockito-core" }
+org-mockito-junit-jupiter = { module = "org.mockito:mockito-junit-jupiter", version.ref = "org-mockito-junit-jupiter" }
+org-springframework-boot-spring-boot-starter-web = { module = "org.springframework.boot:spring-boot-starter-web", version.ref = "org-springframework-boot" }
+tools-jackson-core = { module = "tools.jackson.core:jackson-core", version.ref = "tools-jackson-core"}
+tools-jackson-databind = { module = "tools.jackson.core:jackson-databind", version.ref = "tools-jackson-core"}
+tools-jackson-smile = { module = "tools.jackson.dataformat:jackson-dataformat-smile", version.ref = "tools-jackson-core"}
+
+[plugins]
+spotbugs = { id = 'com.github.spotbugs', version.ref = 'spotbugsPlugin' }
+gitVersion = { id = 'com.palantir.git-version', version.ref = 'gitVersionPlugin' }
+owasp = { id = 'org.owasp.dependencycheck', version.ref = 'owaspPlugin' }
+
+[bundles]

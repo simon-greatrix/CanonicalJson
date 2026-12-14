@@ -1,11 +1,10 @@
 package com.pippsford.json.io;
 
-import jakarta.json.stream.JsonGenerationException;
-
 import com.pippsford.json.Canonical;
 import com.pippsford.json.builder.ArrayBuilder;
 import com.pippsford.json.builder.ObjectBuilder;
 import com.pippsford.json.primitive.CJNull;
+import jakarta.json.stream.JsonGenerationException;
 
 /**
  * The in memory generator assembles the structure in memory.
@@ -14,78 +13,43 @@ import com.pippsford.json.primitive.CJNull;
  */
 public abstract class InMemoryGenerator<GeneratorType extends InMemoryGenerator<GeneratorType>> implements Generator<GeneratorType> {
 
-  /** The current JSON generation context. */
-  protected interface Context {
-
-    /**
-     * Get the parent context.
-     *
-     * @return the parent context (null for the root)
-     */
-    Context getParent();
-
-
-    /**
-     * Write the specified value.
-     *
-     * @param canonical the value to write
-     */
-    void write(Canonical canonical);
-
-
-    /**
-     * Write the end of the current structure.
-     *
-     * @return the parent context.
-     */
-    Context writeEnd();
-
-
-    /**
-     * Write the key for the current value. Must be in an object.
-     *
-     * @param key the key
-     */
-    void writeKey(String key);
-
-  }
-
-
 
   /** Context for building an array. */
-  protected static class ArrayContext implements Context {
+  protected static class ArrayContext extends GeneratorContext {
 
     private final ArrayBuilder builder = new ArrayBuilder();
 
-    private final Context parent;
 
-
-    ArrayContext(Context parent) {
-      this.parent = parent;
-    }
-
-
-    public Context getParent() {
-      return parent;
-    }
-
-
-    @Override
-    public void write(Canonical canonical) {
-      builder.add(canonical);
+    /**
+     * New instance.
+     *
+     * @param parent the parent context, if any
+     */
+    protected ArrayContext(GeneratorContext parent) {
+      super(parent);
     }
 
 
     @Override
-    public Context writeEnd() {
-      parent.write(builder.build());
-      return parent;
+    protected GeneratorContext writeEnd() {
+      GeneratorContext myParent = getParent();
+      myParent.writeValue(builder.build());
+      return myParent;
     }
 
 
     @Override
-    public void writeKey(String key) {
+    protected void writeKey(String key) {
       throw new JsonGenerationException("Cannot write key in array context");
+    }
+
+
+    @Override
+    protected void writeValue(Canonical canonical) {
+      prepareForValue();
+      setWriting(canonical);
+      builder.add(canonical);
+      setWriting(null);
     }
 
   }
@@ -95,53 +59,59 @@ public abstract class InMemoryGenerator<GeneratorType extends InMemoryGenerator<
   /**
    * Context for building an object.
    */
-  protected static class ObjectContext implements Context {
+  protected static class ObjectContext extends GeneratorContext {
 
     private final ObjectBuilder builder = new ObjectBuilder();
-
-    private final Context parent;
 
     private String key;
 
 
-    ObjectContext(Context parent) {
-      this.parent = parent;
+    /**
+     * New instance.
+     *
+     * @param parent the parent context, if any
+     */
+    protected ObjectContext(GeneratorContext parent) {
+      super(parent);
     }
 
 
     @Override
-    public Context getParent() {
-      return parent;
-    }
-
-
-    @Override
-    public void write(Canonical canonical) {
+    protected void prepareForValue() {
       if (key == null) {
         throw new JsonGenerationException("Cannot write value in object context without key");
       }
-      builder.add(key, canonical);
-      key = null;
     }
 
 
     @Override
-    public Context writeEnd() {
+    protected GeneratorContext writeEnd() {
       if (key != null) {
         throw new JsonGenerationException("Cannot end object when a key has an unwritten value");
       }
-      parent.write(builder.build());
-      return parent;
+      GeneratorContext myParent = getParent();
+      myParent.writeValue(builder.build());
+      return myParent;
     }
 
 
     @Override
-    public void writeKey(String key) {
+    protected void writeKey(String key) {
       if (this.key == null) {
         this.key = key;
         return;
       }
       throw new JsonGenerationException("Cannot write key twice in object context");
+    }
+
+
+    @Override
+    protected void writeValue(Canonical canonical) {
+      prepareForValue();
+      setWriting(canonical);
+      builder.add(key, canonical);
+      setWriting(null);
+      key = null;
     }
 
   }
@@ -151,41 +121,43 @@ public abstract class InMemoryGenerator<GeneratorType extends InMemoryGenerator<
   /**
    * Context for the root, outside any structure.
    */
-  protected static class RootContext implements Context {
+  protected static class RootContext extends GeneratorContext {
 
     /** The output. */
-    protected Canonical output = null;
+    Canonical output = null;
 
 
     /** New instance. */
     protected RootContext() {
-      // do nothing
+      super(null);
     }
 
 
     @Override
-    public Context getParent() {
-      return null;
-    }
-
-
-    @Override
-    public void write(Canonical canonical) {
+    protected void prepareForValue() {
       if (output != null) {
         throw new JsonGenerationException("Cannot write multiple values to root context");
       }
-      output = canonical;
     }
 
 
-    public Context writeEnd() {
+    protected GeneratorContext writeEnd() {
       throw new JsonGenerationException("Cannot write end in root context");
     }
 
 
     @Override
-    public void writeKey(String key) {
+    protected void writeKey(String key) {
       throw new JsonGenerationException("Cannot write key in root context");
+    }
+
+
+    @Override
+    protected void writeValue(Canonical canonical) {
+      prepareForValue();
+      setWriting(canonical);
+      output = canonical;
+      setWriting(null);
     }
 
   }
@@ -198,7 +170,7 @@ public abstract class InMemoryGenerator<GeneratorType extends InMemoryGenerator<
   protected final RootContext root = new RootContext();
 
   /** The current context. */
-  protected Context context = root;
+  protected GeneratorContext context = root;
 
 
   /** New instance. */
@@ -251,7 +223,7 @@ public abstract class InMemoryGenerator<GeneratorType extends InMemoryGenerator<
     if (value == null) {
       value = CJNull.NULL;
     }
-    context.write(value);
+    context.writeValue(value);
     return me();
   }
 
