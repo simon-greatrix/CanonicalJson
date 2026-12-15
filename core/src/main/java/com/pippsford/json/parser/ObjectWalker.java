@@ -1,0 +1,75 @@
+package com.pippsford.json.parser;
+
+import com.pippsford.json.Canonical;
+import com.pippsford.json.primitive.CJNull;
+import com.pippsford.json.primitive.CJString;
+import jakarta.json.JsonObject;
+import jakarta.json.JsonValue;
+import jakarta.json.stream.JsonParser.Event;
+import java.util.NoSuchElementException;
+
+/**
+ * Walk through a JSON Object structure.
+ *
+ * @author Simon Greatrix on 15/01/2020.
+ */
+class ObjectWalker extends WalkingParser {
+
+  final JsonObject object;
+
+  private final String[] keys;
+
+  private boolean isKey = false;
+
+
+  ObjectWalker(WalkingParser parent, JsonObject object) {
+    super(parent, object.size(), Event.END_OBJECT);
+    this.object = object;
+    keys = object.keySet().toArray(String[]::new);
+  }
+
+
+  @Override
+  protected boolean checkNextImpl() {
+    if (isKey) {
+      isKey = false;
+      return true;
+    }
+
+    index++;
+    isKey = true;
+    return index < size;
+  }
+
+
+  @Override
+  protected Event fetchNextImpl() {
+    if (isKey) {
+      return Event.KEY_NAME;
+    }
+    return eventForType(object.get(keys[index]));
+  }
+
+
+  @Override
+  public Canonical getValue() {
+    if (index < 0) {
+      throw new IllegalStateException("Next has not been called");
+    }
+    if (index >= size) {
+      throw new NoSuchElementException();
+    }
+    if (isKey) {
+      return CJString.create(keys[index]);
+    }
+    JsonValue jv = object.get(keys[index]);
+    return (jv != null) ? Canonical.cast(jv) : CJNull.NULL;
+  }
+
+
+  @Override
+  JsonValue primaryObject() {
+    return object;
+  }
+
+}

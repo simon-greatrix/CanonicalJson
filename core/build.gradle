@@ -1,0 +1,6 @@
+// The core provider has no dependency on Jackson at all. Jackson support is in the jackson2 and jackson3 modules.
+ext.pomDescription = 'An implementation of the Canonical JSON format as a Jakarta JSON provider'
+
+dependencies {
+  api libs.jakarta.json.api
+}

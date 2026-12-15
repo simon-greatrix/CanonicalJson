@@ -1,0 +1,16 @@
+ext.pomDescription = 'Jackson 2 support for Canonical JSON. Register com.pippsford.json.jackson.JsonModule with your ObjectMapper.'
+
+dependencies {
+  api project(':canonical-json')
+
+  // Consumers supply their own Jackson.
+  compileOnly libs.com.fasterxml.jackson.core
+  compileOnly libs.com.fasterxml.jackson.databind
+
+  testImplementation libs.com.fasterxml.jackson.core
+  testImplementation libs.com.fasterxml.jackson.databind
+  testImplementation libs.com.fasterxml.jackson.smile
+
+  testImplementation project(':test-shared')
+
+}

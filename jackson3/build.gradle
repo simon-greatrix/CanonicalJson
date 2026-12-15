@@ -1,0 +1,14 @@
+ext.pomDescription = 'Jackson 3 support for Canonical JSON. Register com.pippsford.json.jackson3.CanonicalJsonModule with your JsonMapper.'
+
+dependencies {
+  api project(':canonical-json')
+
+  // Consumers supply their own Jackson.
+  compileOnly libs.tools.jackson.core
+  compileOnly libs.tools.jackson.databind
+
+  testImplementation libs.tools.jackson.core
+  testImplementation libs.tools.jackson.databind
+  testImplementation libs.tools.jackson.smile
+  testImplementation project(':test-shared')
+}

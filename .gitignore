@@ -1,7 +1,7 @@
 /.claude/
 /.gradle/
 /.idea/
-/build/
+**/build/
 **/out/
 .*.swp
 

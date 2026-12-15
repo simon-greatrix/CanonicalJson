@@ -5,6 +5,10 @@ pluginManagement {
   }
 }
 
+rootProject.name = 'canonical-json-parent'
 
-
-rootProject.name = 'canonical-json'
+// The directories are short, the published artifact names are not.
+include 'core', 'jackson2', 'jackson3', 'test-shared'
+project(':core').name = 'canonical-json'
+project(':jackson2').name = 'canonical-json-jackson2'
+project(':jackson3').name = 'canonical-json-jackson3'

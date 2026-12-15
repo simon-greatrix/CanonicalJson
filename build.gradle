@@ -1,181 +1,178 @@
 plugins {
-  id 'java'
-  id 'java-library'
-  id 'maven-publish'
-  id 'checkstyle'
-  id 'signing'
-
-  alias(libs.plugins.spotbugs)
+  alias(libs.plugins.spotbugs) apply false
   alias(libs.plugins.gitVersion)
   alias(libs.plugins.owasp)
 }
 
-group = 'com.pippsford'
+// Capture the version catalog here. Inside subprojects{} a bare "libs" is resolved via the parent project, which is deprecated.
+def catalog = libs
+
 def gitDetails = versionDetails()
+def releaseVersion
 if (
   gitDetails !== null
   && gitDetails.branchName !== null
   && gitDetails.isCleanTag
   && gitVersion() ==~ /^\d+(\.\d+)+(-.+)?$/
 ) {
-  project.version = gitVersion()
+  releaseVersion = gitVersion()
 } else {
-  project.version = '100-SNAPSHOT'
+  releaseVersion = '100-SNAPSHOT'
 }
 
-tasks.withType(JavaCompile).configureEach {
-  options.encoding = 'UTF-8'
+allprojects {
+  group = 'com.pippsford'
+  version = releaseVersion
 }
 
-checkstyle {
-  toolVersion = "10.13.0"
-  configFile = rootProject.file('config/checkstyle/checkstyle.xml')
-}
+// Each module publishes into one shared repository, which is then zipped for Maven Central.
+def sharedRepository = layout.buildDirectory.dir('repository')
 
-checkstyleTest {
-  enabled = false
-}
+subprojects {
+  apply plugin: 'java-library'
+  apply plugin: 'maven-publish'
+  apply plugin: 'checkstyle'
+  apply plugin: 'signing'
+  apply plugin: 'com.github.spotbugs'
 
-// Guava conflict with checkstyle plugin.
-configurations.checkstyle {
-  resolutionStrategy.capabilitiesResolution.withCapability("com.google.collections:google-collections") {
-    select("com.google.guava:guava:0")
+  tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
   }
-}
 
-spotbugs {
-  excludeFilter = rootProject.file('config/spotbugs/spotbugs-exclude.xml')
-}
+  checkstyle {
+    toolVersion = "10.13.0"
+    configFile = rootProject.file('config/checkstyle/checkstyle.xml')
+  }
 
-spotbugsMain {
-  reports {
-    html {
-      required = true
+  checkstyleTest {
+    enabled = false
+  }
+
+  // Guava conflict with checkstyle plugin.
+  configurations.checkstyle {
+    resolutionStrategy.capabilitiesResolution.withCapability("com.google.collections:google-collections") {
+      select("com.google.guava:guava:0")
     }
-    xml {
-      required = false
-    }
   }
-}
 
-// Do not perform spotbugs analysis on test code
-spotbugsTest {
-  enabled = false
-}
-
-repositories {
-  mavenCentral()
-}
-
-dependencies {
-  api libs.jakarta.json.api
-
-  // We need this library for the Longest Common Subsequence solver which is needed for creating patches
-  implementation libs.org.apache.commons.collections4
-
-  compileOnly libs.jakarta.annotation.api
-  compileOnly libs.tools.jackson.core
-  compileOnly libs.tools.jackson.databind
-  compileOnly libs.com.fasterxml.jackson.core
-  compileOnly libs.com.fasterxml.jackson.databind
-  compileOnly libs.org.springframework.boot.spring.boot.starter.web
-  compileOnly libs.com.github.spotbugs.annotations
-
-  testImplementation libs.org.mockito.core
-  testImplementation libs.tools.jackson.smile
-  testImplementation libs.com.fasterxml.jackson.core
-  testImplementation libs.com.fasterxml.jackson.databind
-  testImplementation libs.com.fasterxml.jackson.smile
-
-  testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-  testImplementation libs.org.junit.jupiter
-
-  spotbugsPlugins libs.com.h3xstream.findsecbugs.plugin
-}
-
-java {
-  withSourcesJar()
-  withJavadocJar()
-  toolchain {
-    languageVersion = JavaLanguageVersion.of(17)
+  spotbugs {
+    excludeFilter = rootProject.file('config/spotbugs/spotbugs-exclude.xml')
   }
-}
 
-compileJava {
-  options.compilerArgs << '-parameters'
-  options.compilerArgs << '-Xlint:deprecation'
-}
-
-compileTestJava {
-  options.compilerArgs << '-parameters'
-  options.compilerArgs << '-Xlint:deprecation'
-}
-
-javadoc {
-  options.addStringOption('Xmaxwarns', '65536')
-}
-
-test {
-  useJUnitPlatform()
-}
-
-assemble {
-  dependsOn javadocJar, sourcesJar
-}
-
-publishing {
-  publications {
-    mavenJava(MavenPublication) {
-      from components.java
-      pom {
-        name = 'Canonical JSON'
-        packaging = 'jar'
-        // optionally artifactId can be defined here
-        description = 'An implementation of the Canonical JSON format with support for javax.json and Jackson'
-        url = 'https://github.com/simon-greatrix/CanonicalJson.git'
-
-        scm {
-          connection = 'scm:git:https://github.com/simon-greatrix/CanonicalJson.git'
-          developerConnection = 'scm:git:https://github.com/simon-greatrix/CanonicalJson.git'
-          url = 'https://github.com/simon-greatrix/CanonicalJson.git'
-        }
-
-        licenses {
-          license {
-            name = 'The Apache License, Version 2.0'
-            url = 'https://www.apache.org/licenses/LICENSE-2.0.txt'
-          }
-        }
-
-        developers {
-          developer {
-            id = 'simon-greatrix'
-            name = 'Simon Greatrix'
-            email = 'simon@pippsford.com'
-            organization = ''
-            organizationUrl = ''
-          }
-        }
+  spotbugsMain {
+    reports {
+      html {
+        required = true
+      }
+      xml {
+        required = false
       }
     }
   }
 
+  // Do not perform spotbugs analysis on test code
+  spotbugsTest {
+    enabled = false
+  }
+
   repositories {
-    maven {
-      name = 'file'
-      url = layout.buildDirectory.dir('repository')
+    mavenCentral()
+  }
+
+  dependencies {
+    compileOnly catalog.jakarta.annotation.api
+    compileOnly catalog.com.github.spotbugs.annotations
+
+    testImplementation catalog.org.mockito.core
+    testImplementation catalog.org.junit.jupiter
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+    spotbugsPlugins catalog.com.h3xstream.findsecbugs.plugin
+  }
+
+  java {
+    withSourcesJar()
+    withJavadocJar()
+    toolchain {
+      languageVersion = JavaLanguageVersion.of(17)
     }
+  }
+
+  compileJava {
+    options.compilerArgs << '-parameters'
+    options.compilerArgs << '-Xlint:deprecation'
+  }
+
+  compileTestJava {
+    options.compilerArgs << '-parameters'
+    options.compilerArgs << '-Xlint:deprecation'
+  }
+
+  javadoc {
+    options.addStringOption('Xmaxwarns', '65536')
+  }
+
+  test {
+    useJUnitPlatform()
+  }
+
+  assemble {
+    dependsOn javadocJar, sourcesJar
+  }
+
+  publishing {
+    publications {
+      mavenJava(MavenPublication) {
+        from components.java
+        pom {
+          // Each module sets its own "pomDescription" in its build file.
+          name = provider { project.name }
+          packaging = 'jar'
+          description = provider { project.ext.pomDescription }
+          url = 'https://github.com/simon-greatrix/CanonicalJson.git'
+
+          scm {
+            connection = 'scm:git:https://github.com/simon-greatrix/CanonicalJson.git'
+            developerConnection = 'scm:git:https://github.com/simon-greatrix/CanonicalJson.git'
+            url = 'https://github.com/simon-greatrix/CanonicalJson.git'
+          }
+
+          licenses {
+            license {
+              name = 'The Apache License, Version 2.0'
+              url = 'https://www.apache.org/licenses/LICENSE-2.0.txt'
+            }
+          }
+
+          developers {
+            developer {
+              id = 'simon-greatrix'
+              name = 'Simon Greatrix'
+              email = 'simon@pippsford.com'
+              organization = ''
+              organizationUrl = ''
+            }
+          }
+        }
+      }
+    }
+
+    repositories {
+      maven {
+        name = 'file'
+        url = sharedRepository
+      }
+    }
+  }
+
+  signing {
+    sign publishing.publications.mavenJava
   }
 }
 
-signing {
-  sign publishing.publications.mavenJava
-}
-
 tasks.register("createCentralZip", Zip) {
-  dependsOn tasks.named("publishMavenJavaPublicationToFileRepository")
-  from layout.buildDirectory.dir("repository")
+  dependsOn subprojects.findAll { it.name != 'test-shared' }.collect { it.tasks.named("publishMavenJavaPublicationToFileRepository") }
+  from sharedRepository
   destinationDirectory = layout.buildDirectory.dir("publications")
   archiveFileName = "central.zip"
 }
-
