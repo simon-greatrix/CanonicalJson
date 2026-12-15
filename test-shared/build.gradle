@@ -4,9 +4,7 @@ dependencies {
     implementation libs.com.fasterxml.jackson.annotations
 }
 
-// This module only holds shared test fixtures. It is not published and does not need to meet the code standards of the product.
+// This module only holds shared test fixtures. It has no publication and does not need to meet the code standards of the product.
 checkstyleMain.enabled = false
 spotbugsMain.enabled = false
 javadoc.enabled = false
-tasks.withType(PublishToMavenRepository).configureEach { enabled = false }
-tasks.withType(Sign).configureEach { enabled = false }

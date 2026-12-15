@@ -30,9 +30,7 @@ def sharedRepository = layout.buildDirectory.dir('repository')
 
 subprojects {
   apply plugin: 'java-library'
-  apply plugin: 'maven-publish'
   apply plugin: 'checkstyle'
-  apply plugin: 'signing'
   apply plugin: 'com.github.spotbugs'
 
   tasks.withType(JavaCompile).configureEach {
@@ -120,53 +118,59 @@ subprojects {
     dependsOn javadocJar, sourcesJar
   }
 
-  publishing {
-    publications {
-      mavenJava(MavenPublication) {
-        from components.java
-        pom {
-          // Each module sets its own "pomDescription" in its build file.
-          name = provider { project.name }
-          packaging = 'jar'
-          description = provider { project.ext.pomDescription }
-          url = 'https://github.com/simon-greatrix/CanonicalJson.git'
+  // The test-shared module only holds test fixtures, so it has no publication.
+  if (project.name != 'test-shared') {
+    apply plugin: 'maven-publish'
+    apply plugin: 'signing'
 
-          scm {
-            connection = 'scm:git:https://github.com/simon-greatrix/CanonicalJson.git'
-            developerConnection = 'scm:git:https://github.com/simon-greatrix/CanonicalJson.git'
+    publishing {
+      publications {
+        mavenJava(MavenPublication) {
+          from components.java
+          pom {
+            // Each module sets its own "pomDescription" in its build file.
+            name = provider { project.name }
+            packaging = 'jar'
+            description = provider { project.ext.pomDescription }
             url = 'https://github.com/simon-greatrix/CanonicalJson.git'
-          }
 
-          licenses {
-            license {
-              name = 'The Apache License, Version 2.0'
-              url = 'https://www.apache.org/licenses/LICENSE-2.0.txt'
+            scm {
+              connection = 'scm:git:https://github.com/simon-greatrix/CanonicalJson.git'
+              developerConnection = 'scm:git:https://github.com/simon-greatrix/CanonicalJson.git'
+              url = 'https://github.com/simon-greatrix/CanonicalJson.git'
             }
-          }
 
-          developers {
-            developer {
-              id = 'simon-greatrix'
-              name = 'Simon Greatrix'
-              email = 'simon@pippsford.com'
-              organization = ''
-              organizationUrl = ''
+            licenses {
+              license {
+                name = 'The Apache License, Version 2.0'
+                url = 'https://www.apache.org/licenses/LICENSE-2.0.txt'
+              }
+            }
+
+            developers {
+              developer {
+                id = 'simon-greatrix'
+                name = 'Simon Greatrix'
+                email = 'simon@pippsford.com'
+                organization = ''
+                organizationUrl = ''
+              }
             }
           }
         }
       }
-    }
 
-    repositories {
-      maven {
-        name = 'file'
-        url = sharedRepository
+      repositories {
+        maven {
+          name = 'file'
+          url = sharedRepository
+        }
       }
     }
-  }
 
-  signing {
-    sign publishing.publications.mavenJava
+    signing {
+      sign publishing.publications.mavenJava
+    }
   }
 }
 
