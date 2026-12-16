@@ -4,6 +4,7 @@ import com.pippsford.json.CJArray;
 import com.pippsford.json.CJObject;
 import com.pippsford.json.Canonical;
 import com.pippsford.json.io.Location;
+import jakarta.annotation.Nonnull;
 import jakarta.json.JsonArray;
 import jakarta.json.JsonObject;
 import jakarta.json.JsonStructure;
@@ -136,6 +137,7 @@ public class StructureParser extends BaseIterator<Event> implements CJParser {
   }
 
 
+  @Nonnull
   @Override
   public CJArray getArray() {
     checkState(Event.START_ARRAY);
@@ -145,6 +147,7 @@ public class StructureParser extends BaseIterator<Event> implements CJParser {
 
 
   @Override
+  @Nonnull
   public Stream<JsonValue> getArrayStream() {
     checkState(Event.START_ARRAY);
     return new ArrayIterator(this::getTag, this).asStream();
@@ -152,6 +155,7 @@ public class StructureParser extends BaseIterator<Event> implements CJParser {
 
 
   @Override
+  @Nonnull
   public BigDecimal getBigDecimal() {
     return delegate.getBigDecimal();
   }
@@ -164,6 +168,7 @@ public class StructureParser extends BaseIterator<Event> implements CJParser {
 
 
   @Override
+  @Nonnull
   public JsonLocation getLocation() {
     return Location.UNSET;
   }
@@ -175,6 +180,7 @@ public class StructureParser extends BaseIterator<Event> implements CJParser {
   }
 
 
+  @Nonnull
   @Override
   public CJObject getObject() {
     checkState(Event.START_OBJECT);
@@ -184,6 +190,7 @@ public class StructureParser extends BaseIterator<Event> implements CJParser {
 
 
   @Override
+  @Nonnull
   public Stream<Entry<String, JsonValue>> getObjectStream() {
     checkState(Event.START_OBJECT);
     return new ObjectIterator(this::getTag, this).asStream();
@@ -191,6 +198,7 @@ public class StructureParser extends BaseIterator<Event> implements CJParser {
 
 
   @Override
+  @Nonnull
   public String getString() {
     return delegate.getString();
   }
@@ -201,6 +209,7 @@ public class StructureParser extends BaseIterator<Event> implements CJParser {
   }
 
 
+  @Nonnull
   @Override
   public Canonical getValue() {
     return delegate.getValue();
@@ -208,6 +217,7 @@ public class StructureParser extends BaseIterator<Event> implements CJParser {
 
 
   @Override
+  @Nonnull
   public Stream<JsonValue> getValueStream() {
     if (firstEvent != null) {
       return Stream.<JsonValue>builder().add(delegate.primaryObject()).build();

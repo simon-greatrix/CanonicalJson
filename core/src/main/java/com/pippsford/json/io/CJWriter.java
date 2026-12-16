@@ -1,5 +1,6 @@
 package com.pippsford.json.io;
 
+import jakarta.annotation.Nullable;
 import jakarta.json.JsonArray;
 import jakarta.json.JsonObject;
 import jakarta.json.JsonStructure;
@@ -40,26 +41,26 @@ public class CJWriter implements JsonWriter {
 
 
   @Override
-  public void write(JsonValue value) {
+  public void write(@Nullable JsonValue value) {
     checkUsed();
     generator.write(value);
   }
 
 
   @Override
-  public void write(JsonStructure value) {
+  public void write(@Nullable JsonStructure value) {
     write((JsonValue) value);
   }
 
 
   @Override
-  public void writeArray(JsonArray array) {
+  public void writeArray(@Nullable JsonArray array) {
     write((JsonValue) array);
   }
 
 
   @Override
-  public void writeObject(JsonObject object) {
+  public void writeObject(@Nullable JsonObject object) {
     write((JsonValue) object);
   }
 

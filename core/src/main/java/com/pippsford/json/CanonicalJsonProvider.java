@@ -21,6 +21,8 @@ import com.pippsford.json.pointer.JsonExtendedPointer;
 import com.pippsford.json.pointer.PointerFactory;
 import com.pippsford.json.primitive.CJString;
 import com.pippsford.json.primitive.numbers.CJNumber;
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import jakarta.json.JsonArray;
 import jakarta.json.JsonObject;
 import jakarta.json.JsonStructure;
@@ -83,196 +85,228 @@ public class CanonicalJsonProvider extends JsonProvider {
 
 
   @Override
-  public ArrayBuilder createArrayBuilder(JsonArray array) {
-    return createBuilderFactory(null).createArrayBuilder(array);
+  @Nonnull
+  public ArrayBuilder createArrayBuilder(@Nullable JsonArray array) {
+    return array != null ? createBuilderFactory(null).createArrayBuilder(array) : createArrayBuilder();
   }
 
 
   @Override
-  public ArrayBuilder createArrayBuilder(Collection<?> collection) {
+  @Nonnull
+  public ArrayBuilder createArrayBuilder(@Nonnull Collection<?> collection) {
     return createBuilderFactory(null).createArrayBuilder(collection);
   }
 
 
   @Override
+  @Nonnull
   public ArrayBuilder createArrayBuilder() {
-    return new BuilderFactory().createArrayBuilder();
+    return createBuilderFactory(null).createArrayBuilder();
   }
 
 
   @Override
-  public BuilderFactory createBuilderFactory(Map<String, ?> config) {
+  @Nonnull
+  public BuilderFactory createBuilderFactory(@Nullable Map<String, ?> config) {
     // Our ArrayBuilder and ObjectBuilder do not take any configuration, so we discard what was specified.
     return new BuilderFactory();
   }
 
 
   @Override
-  public Patch createDiff(JsonStructure source, JsonStructure target) {
+  @Nonnull
+  public Patch createDiff(@Nonnull JsonStructure source, @Nonnull JsonStructure target) {
     return PatchFactory.create(source, target);
   }
 
 
   @Override
-  public Generator<?> createGenerator(Writer writer) {
+  @Nonnull
+  public Generator<?> createGenerator(@Nonnull Writer writer) {
     return createGeneratorFactory(null).createGenerator(writer);
   }
 
 
   @Override
-  public Generator<?> createGenerator(OutputStream out) {
+  @Nonnull
+  public Generator<?> createGenerator(@Nonnull OutputStream out) {
     return createGeneratorFactory(null).createGenerator(out);
   }
 
 
   @Override
-  public GeneratorFactory createGeneratorFactory(Map<String, ?> config) {
+  @Nonnull
+  public GeneratorFactory createGeneratorFactory(@Nullable Map<String, ?> config) {
     return new GeneratorFactory(config);
   }
 
 
   @Override
-  public Merge createMergeDiff(JsonValue source, JsonValue target) {
+  @Nonnull
+  public Merge createMergeDiff(@Nonnull JsonValue source, @Nonnull JsonValue target) {
     return MergeDiff.create(source, target);
   }
 
 
   @Override
-  public Merge createMergePatch(JsonValue patch) {
+  @Nonnull
+  public Merge createMergePatch(@Nullable JsonValue patch) {
     return new Merge(patch);
   }
 
 
   @Override
-  public ObjectBuilder createObjectBuilder(JsonObject object) {
-    return createBuilderFactory(null).createObjectBuilder(object);
+  @Nonnull
+  public ObjectBuilder createObjectBuilder(@Nullable JsonObject object) {
+    return object != null ? createBuilderFactory(null).createObjectBuilder(object) : createObjectBuilder();
   }
 
 
   @Override
-  public ObjectBuilder createObjectBuilder(Map<String, ?> map) {
+  @Nonnull
+  public ObjectBuilder createObjectBuilder(@Nullable Map<String, ?> map) {
     @SuppressWarnings("unchecked")
     Map<String, Object> map2 = (Map<String, Object>) map;
-    return createBuilderFactory(null).createObjectBuilder(map2);
+    return map != null ? createBuilderFactory(null).createObjectBuilder(map2) : createObjectBuilder();
   }
 
 
   @Override
+  @Nonnull
   public ObjectBuilder createObjectBuilder() {
     return new BuilderFactory().createObjectBuilder();
   }
 
 
   @Override
-  public CJParser createParser(Reader reader) {
+  @Nonnull
+  public CJParser createParser(@Nonnull Reader reader) {
     return new Parser(reader);
   }
 
 
   @Override
-  public CJParser createParser(InputStream in) {
+  @Nonnull
+  public CJParser createParser(@Nonnull InputStream in) {
     return createParserFactory(null).createParser(in);
   }
 
 
   @Override
-  public ParserFactory createParserFactory(Map<String, ?> config) {
+  @Nonnull
+  public ParserFactory createParserFactory(@Nullable Map<String, ?> config) {
     return new ParserFactory(config);
   }
 
 
   @Override
-  public Patch createPatch(JsonArray array) {
+  @Nonnull
+  public Patch createPatch(@Nullable JsonArray array) {
     return new Patch(array);
   }
 
 
   @Override
+  @Nonnull
   public PatchBuilder createPatchBuilder() {
     return createPatchBuilder(null);
   }
 
 
   @Override
-  public PatchBuilder createPatchBuilder(JsonArray array) {
+  @Nonnull
+  public PatchBuilder createPatchBuilder(@Nullable JsonArray array) {
     return new PatchBuilder(array);
   }
 
 
   @Override
-  public JsonExtendedPointer createPointer(String jsonPointer) {
+  @Nonnull
+  public JsonExtendedPointer createPointer(@Nonnull String jsonPointer) {
     return PointerFactory.create(jsonPointer);
   }
 
 
   @Override
-  public CJReader createReader(Reader reader) {
+  @Nonnull
+  public CJReader createReader(@Nonnull Reader reader) {
     return createReaderFactory(null).createReader(reader);
   }
 
 
   @Override
-  public CJReader createReader(InputStream in) {
+  @Nonnull
+  public CJReader createReader(@Nonnull InputStream in) {
     return createReaderFactory(null).createReader(in);
   }
 
 
   @Override
-  public ReaderFactory createReaderFactory(Map<String, ?> config) {
+  @Nonnull
+  public ReaderFactory createReaderFactory(@Nullable Map<String, ?> config) {
     return new ReaderFactory(config);
   }
 
 
   @Override
-  public CJString createValue(String value) {
+  @Nonnull
+  public CJString createValue(@Nonnull String value) {
     return CJString.create(value);
   }
 
 
   @Override
+  @Nonnull
   public CJNumber createValue(int value) {
     return CJNumber.create(value);
   }
 
 
   @Override
+  @Nonnull
   public CJNumber createValue(long value) {
     return CJNumber.create(value);
   }
 
 
   @Override
+  @Nonnull
   public CJNumber createValue(double value) {
     return CJNumber.cast(value);
   }
 
 
   @Override
-  public CJNumber createValue(BigDecimal value) {
+  @Nonnull
+  public CJNumber createValue(@Nonnull BigDecimal value) {
     return CJNumber.cast(value);
   }
 
 
   @Override
-  public CJNumber createValue(BigInteger value) {
+  @Nonnull
+  public CJNumber createValue(@Nonnull BigInteger value) {
     return CJNumber.cast(value);
   }
 
 
   @Override
-  public CJWriter createWriter(Writer writer) {
+  @Nonnull
+  public CJWriter createWriter(@Nonnull Writer writer) {
     return createWriterFactory(null).createWriter(writer);
   }
 
 
   @Override
-  public CJWriter createWriter(OutputStream out) {
+  @Nonnull
+  public CJWriter createWriter(@Nonnull OutputStream out) {
     return createWriterFactory(null).createWriter(out);
   }
 
 
   @Override
-  public WriterFactory createWriterFactory(Map<String, ?> config) {
+  @Nonnull
+  public WriterFactory createWriterFactory(@Nullable Map<String, ?> config) {
     return new WriterFactory(createGeneratorFactory(config));
   }
 

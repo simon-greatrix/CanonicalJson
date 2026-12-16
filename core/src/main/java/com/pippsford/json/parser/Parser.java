@@ -10,6 +10,7 @@ import com.pippsford.json.primitive.CJString;
 import com.pippsford.json.primitive.CJTrue;
 import com.pippsford.json.primitive.numbers.CJNumber;
 import com.pippsford.json.primitive.numbers.NumberParser;
+import jakarta.annotation.Nonnull;
 import jakarta.json.JsonConfig.KeyStrategy;
 import jakarta.json.JsonValue;
 import jakarta.json.JsonValue.ValueType;
@@ -140,7 +141,7 @@ public class Parser extends BaseIterator<JsonParser.Event> implements CJParser {
    *
    * @param reader the reader
    */
-  public Parser(Reader reader) {
+  public Parser(@Nonnull Reader reader) {
     this(reader, KeyStrategy.LAST);
   }
 
@@ -151,7 +152,7 @@ public class Parser extends BaseIterator<JsonParser.Event> implements CJParser {
    * @param reader      the reader
    * @param keyStrategy the key strategy to use
    */
-  public Parser(Reader reader, KeyStrategy keyStrategy) {
+  public Parser(@Nonnull Reader reader, @Nonnull KeyStrategy keyStrategy) {
     input = new Input(reader);
     this.keyStrategy = keyStrategy;
   }
@@ -467,12 +468,14 @@ public class Parser extends BaseIterator<JsonParser.Event> implements CJParser {
   }
 
 
+  @Nonnull
   @Override
   public CJArray getArray() {
     return doArray(0);
   }
 
 
+  @Nonnull
   @Override
   public Stream<JsonValue> getArrayStream() {
     checkState(Event.START_ARRAY);
@@ -480,7 +483,7 @@ public class Parser extends BaseIterator<JsonParser.Event> implements CJParser {
     return iterator.asStream();
   }
 
-
+  @Nonnull
   @Override
   public BigDecimal getBigDecimal() {
     checkNumber();
@@ -506,6 +509,7 @@ public class Parser extends BaseIterator<JsonParser.Event> implements CJParser {
 
 
   @Override
+  @Nonnull
   public JsonLocation getLocation() {
     return input.getLocation();
   }
@@ -518,6 +522,7 @@ public class Parser extends BaseIterator<JsonParser.Event> implements CJParser {
   }
 
 
+  @Nonnull
   @Override
   public CJObject getObject() {
     return doObject(0);
@@ -546,6 +551,7 @@ public class Parser extends BaseIterator<JsonParser.Event> implements CJParser {
   }
 
 
+  @Nonnull
   @Override
   public Canonical getValue() {
     return doValue(0);

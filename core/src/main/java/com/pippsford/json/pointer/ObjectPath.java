@@ -34,13 +34,13 @@ class ObjectPath implements PathElement {
 
 
   @Override
-  public void add(JsonArray target, JsonValue value) {
+  public void add(@Nonnull JsonArray target, @Nonnull JsonValue value) {
     throw notObject();
   }
 
 
   @Override
-  public void add(JsonObject target, JsonValue value) {
+  public void add(@Nonnull JsonObject target, @Nonnull JsonValue value) {
     doAdd(get(target), value);
   }
 
@@ -51,7 +51,7 @@ class ObjectPath implements PathElement {
 
 
   @Override
-  public boolean contains(PathElement other) {
+  public boolean contains(@Nonnull PathElement other) {
     PathElement otherChild = other.getChild();
     if (otherChild == null) {
       // other is a terminal, this is not, so other is less specific than this
@@ -69,19 +69,19 @@ class ObjectPath implements PathElement {
 
 
   @Override
-  public boolean containsValue(JsonArray target) {
+  public boolean containsValue(@Nonnull JsonArray target) {
     return false;
   }
 
 
   @Override
-  public boolean containsValue(JsonObject target) {
+  public boolean containsValue(@Nonnull JsonObject target) {
     return doContains(target.get(key));
   }
 
 
   @Override
-  public void copy(JsonArray source, JsonArray target) {
+  public void copy(@Nonnull JsonArray source, @Nonnull JsonArray target) {
     if (!"-".equals(key)) {
       // the key cannot exist in an array.
       return;
@@ -254,20 +254,23 @@ class ObjectPath implements PathElement {
   }
 
 
+  @Nonnull
   @Override
   public String getKey() {
     return key;
   }
 
 
+  @Nonnull
   @Override
   public JsonValue getValue(JsonArray target) {
     throw notObject();
   }
 
 
+  @Nonnull
   @Override
-  public JsonValue getValue(JsonObject target) {
+  public JsonValue getValue(@Nonnull JsonObject target) {
     return doGetValue(get(target));
   }
 
@@ -323,14 +326,16 @@ class ObjectPath implements PathElement {
   }
 
 
+  @Nonnull
   @Override
-  public ResultOfAdd testAdd(JsonArray target) {
+  public ResultOfAdd testAdd(@Nonnull JsonArray target) {
     return ResultOfAdd.FAIL;
   }
 
 
+  @Nonnull
   @Override
-  public ResultOfAdd testAdd(JsonObject target) {
+  public ResultOfAdd testAdd(@Nonnull JsonObject target) {
     JsonValue jv = target.get(key);
     if (jv == null) {
       return ResultOfAdd.FAIL;

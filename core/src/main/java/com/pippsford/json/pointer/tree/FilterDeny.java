@@ -1,6 +1,7 @@
 package com.pippsford.json.pointer.tree;
 
 import com.pippsford.json.pointer.PathElement;
+import jakarta.annotation.Nonnull;
 import jakarta.json.JsonArray;
 import jakarta.json.JsonObject;
 
@@ -21,7 +22,7 @@ class FilterDeny implements Filter {
 
 
   @Override
-  public void add(PathElement element) {
+  public void add(@Nonnull PathElement element) {
     throw new UnsupportedOperationException("The DENY filter is immutable.");
   }
 
@@ -33,13 +34,13 @@ class FilterDeny implements Filter {
 
 
   @Override
-  public boolean containsAll(JsonObject jsonObject) {
+  public boolean containsAll(@Nonnull JsonObject jsonObject) {
     return false;
   }
 
 
   @Override
-  public boolean containsAll(JsonArray jsonArray) {
+  public boolean containsAll(@Nonnull JsonArray jsonArray) {
     return false;
   }
 

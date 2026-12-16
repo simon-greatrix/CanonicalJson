@@ -38,6 +38,7 @@ public class CJString extends CJBase implements JsonString {
    *
    * @return the instance
    */
+  @Nonnull
   public static CJString create(@Nonnull String value) {
     ICache<String, CJString> cache = CacheManager.stringCache();
     return cache.get(value, CJString::new);
@@ -51,7 +52,8 @@ public class CJString extends CJBase implements JsonString {
    *
    * @return the canonical representation
    */
-  public static String format(String value) {
+  @Nonnull
+  public static String format(@Nonnull String value) {
     return format(new StringBuilder(), value).toString();
   }
 
@@ -83,7 +85,7 @@ public class CJString extends CJBase implements JsonString {
    *
    * @throws IOException if the write fails
    */
-  public static void format(Appendable buf, String input) throws IOException {
+  public static void format(@Nonnull Appendable buf, @Nonnull String input) throws IOException {
     // opening quote
     buf.append('"');
 
@@ -118,7 +120,7 @@ public class CJString extends CJBase implements JsonString {
    *
    * @return the passed in buffer
    */
-  public static StringBuilder format(StringBuilder buf, String value) {
+  public static StringBuilder format(@Nonnull StringBuilder buf, @Nonnull String value) {
     try {
       format((Appendable) buf, value);
     } catch (IOException e) {
@@ -224,24 +226,28 @@ public class CJString extends CJBase implements JsonString {
 
 
   @Override
+  @Nonnull
   public CharSequence getChars() {
     return getString();
   }
 
 
   @Override
+  @Nonnull
   public String getString() {
     return value;
   }
 
 
   @Override
+  @Nonnull
   public String getValue() {
     return getString();
   }
 
 
   @Override
+  @Nonnull
   public ValueType getValueType() {
     return ValueType.STRING;
   }
@@ -260,7 +266,7 @@ public class CJString extends CJBase implements JsonString {
 
 
   @Override
-  public void writeTo(Appendable writer) throws IOException {
+  public void writeTo(@Nonnull Appendable writer) throws IOException {
     format(writer, value);
   }
 

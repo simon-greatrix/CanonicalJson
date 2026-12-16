@@ -2,6 +2,8 @@ package com.pippsford.json.pointer;
 
 import com.pippsford.json.exception.NoSuchValueException;
 import com.pippsford.json.pointer.JsonExtendedPointer.ResultOfAdd;
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import jakarta.json.JsonArray;
 import jakarta.json.JsonObject;
 import jakarta.json.JsonValue;
@@ -19,7 +21,7 @@ public interface PathElement {
    * @param target the target (an array)
    * @param value  the value
    */
-  void add(JsonArray target, JsonValue value);
+  void add(@Nonnull JsonArray target, @Nonnull JsonValue value);
 
   /**
    * Add the value to the target.
@@ -27,7 +29,7 @@ public interface PathElement {
    * @param target the target (an object)
    * @param value  the value
    */
-  void add(JsonObject target, JsonValue value);
+  void add(@Nonnull JsonObject target, @Nonnull JsonValue value);
 
   /**
    * Test if this path element contains another.
@@ -36,7 +38,7 @@ public interface PathElement {
    *
    * @return true if this path element is a parent of the other
    */
-  boolean contains(PathElement other);
+  boolean contains(@Nonnull PathElement other);
 
   /**
    * Test if the target contains the value. This path element must be an array type.
@@ -45,7 +47,7 @@ public interface PathElement {
    *
    * @return true if the target contains the value
    */
-  boolean containsValue(JsonArray target);
+  boolean containsValue(@Nonnull JsonArray target);
 
   /**
    * Test if the target contains the value.
@@ -54,7 +56,7 @@ public interface PathElement {
    *
    * @return true if the target contains the value
    */
-  boolean containsValue(JsonObject target);
+  boolean containsValue(@Nonnull JsonObject target);
 
   /**
    * Copy the value of this path from the source to the target.
@@ -62,7 +64,7 @@ public interface PathElement {
    * @param source the source value
    * @param target the target value
    */
-  void copy(JsonArray source, JsonArray target);
+  void copy(@Nonnull JsonArray source, @Nonnull JsonArray target);
 
   /**
    * Copy the value of this path from the source to the target.
@@ -70,13 +72,14 @@ public interface PathElement {
    * @param source the source value
    * @param target the target value
    */
-  void copy(JsonObject source, JsonObject target);
+  void copy(@Nonnull JsonObject source, @Nonnull JsonObject target);
 
   /**
    * Get the child path of this element.
    *
    * @return the child or null
    */
+  @Nullable
   PathElement getChild();
 
   /**
@@ -91,6 +94,7 @@ public interface PathElement {
    *
    * @return the key
    */
+  @Nonnull
   String getKey();
 
   /**
@@ -101,6 +105,7 @@ public interface PathElement {
    * @return the value
    * @throws NoSuchValueException if the path does not exist
    */
+  @Nonnull
   JsonValue getValue(JsonArray target);
 
   /**
@@ -111,7 +116,8 @@ public interface PathElement {
    * @return the value
    * @throws NoSuchValueException if the path does not exist
    */
-  JsonValue getValue(JsonObject target);
+  @Nonnull
+  JsonValue getValue(@Nonnull JsonObject target);
 
   /**
    * Is this path element an array type?.
@@ -127,6 +133,7 @@ public interface PathElement {
    *
    * @return the value or null if missing
    */
+  @Nullable
   JsonValue optValue(JsonArray target);
 
   /**
@@ -136,6 +143,7 @@ public interface PathElement {
    *
    * @return the value or null if missing
    */
+  @Nullable
   JsonValue optValue(JsonObject target);
 
   /**
@@ -175,7 +183,8 @@ public interface PathElement {
    *
    * @return the result
    */
-  ResultOfAdd testAdd(JsonArray target);
+  @Nonnull
+  ResultOfAdd testAdd(@Nonnull JsonArray target);
 
   /**
    * Test what an add operation would do to the target.
@@ -184,6 +193,7 @@ public interface PathElement {
    *
    * @return the result
    */
-  ResultOfAdd testAdd(JsonObject target);
+  @Nonnull
+  ResultOfAdd testAdd(@Nonnull JsonObject target);
 
 }

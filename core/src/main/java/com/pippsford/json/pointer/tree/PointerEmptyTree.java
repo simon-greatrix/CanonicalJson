@@ -39,13 +39,13 @@ public class PointerEmptyTree implements PointerTree {
 
 
   @Override
-  public List<JsonExtendedPointer> getPointers() {
+  @Nonnull public List<JsonExtendedPointer> getPointers() {
     return Collections.emptyList();
   }
 
 
   @Override
-  public boolean isParentOf(JsonExtendedPointer pointer) {
+  public boolean isParentOf(@Nonnull JsonExtendedPointer pointer) {
     return false;
   }
 
@@ -53,7 +53,7 @@ public class PointerEmptyTree implements PointerTree {
   @Nullable
   @Override
   @SuppressWarnings("unchecked")
-  public <T extends JsonStructure> T remove(T value) {
+  public <T extends JsonStructure> T remove(@Nullable T value) {
     // Nothing will be removed, so just do a copy
     return (T) Canonical.cast(value).copy();
   }

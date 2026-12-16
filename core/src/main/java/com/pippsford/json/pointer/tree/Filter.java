@@ -1,6 +1,7 @@
 package com.pippsford.json.pointer.tree;
 
 import com.pippsford.json.pointer.PathElement;
+import jakarta.annotation.Nonnull;
 import jakarta.json.JsonArray;
 import jakarta.json.JsonObject;
 
@@ -16,7 +17,7 @@ interface Filter {
    *
    * @param element the element to add
    */
-  void add(PathElement element);
+  void add(@Nonnull PathElement element);
 
   /**
    * Does the filter accept a non-structural value at this location?.
@@ -32,7 +33,7 @@ interface Filter {
    *
    * @return true if everything is accessible
    */
-  boolean containsAll(JsonArray jsonArray);
+  boolean containsAll(@Nonnull JsonArray jsonArray);
 
   /**
    * Check if all elements of the object are accessible by paths in this filter.
@@ -41,6 +42,6 @@ interface Filter {
    *
    * @return true if everything is accessible
    */
-  boolean containsAll(JsonObject jsonObject);
+  boolean containsAll(@Nonnull JsonObject jsonObject);
 
 }

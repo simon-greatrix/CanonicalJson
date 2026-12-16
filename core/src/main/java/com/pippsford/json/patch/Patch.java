@@ -3,6 +3,8 @@ package com.pippsford.json.patch;
 import com.pippsford.json.CJArray;
 import com.pippsford.json.Canonical;
 import com.pippsford.json.FormattedJson;
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import jakarta.json.JsonArray;
 import jakarta.json.JsonPatch;
 import jakarta.json.JsonStructure;
@@ -24,8 +26,11 @@ public class Patch implements JsonPatch, FormattedJson {
    *
    * @param operationList the list of patch operations that constitute this patch
    */
-  public Patch(List<PatchOperation> operationList) {
-    operations = new ArrayList<>(operationList);
+  public Patch(@Nullable List<PatchOperation> operationList) {
+    operations = new ArrayList<>();
+    if (operationList != null) {
+      operations.addAll(operationList);
+    }
   }
 
 
@@ -34,7 +39,7 @@ public class Patch implements JsonPatch, FormattedJson {
    *
    * @param array the representation
    */
-  public Patch(JsonArray array) {
+  public Patch(@Nullable JsonArray array) {
     operations = PatchOperation.convert(array);
   }
 
@@ -68,6 +73,7 @@ public class Patch implements JsonPatch, FormattedJson {
    *
    * @return a mutable list of operations
    */
+  @Nonnull
   public List<PatchOperation> getOperations() {
     return operations;
   }
@@ -78,12 +84,14 @@ public class Patch implements JsonPatch, FormattedJson {
   }
 
 
+  @Nonnull
   public String toCanonicalString() {
     return toJsonArray().toCanonicalString();
   }
 
 
   @Override
+  @Nonnull
   public CJArray toJsonArray() {
     CJArray jsonArray = new CJArray();
     for (PatchOperation op : operations) {
@@ -93,6 +101,7 @@ public class Patch implements JsonPatch, FormattedJson {
   }
 
 
+  @Nonnull
   public String toPrettyString() {
     return toJsonArray().toPrettyString();
   }

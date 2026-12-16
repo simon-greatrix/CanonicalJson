@@ -51,11 +51,12 @@ public abstract class Test extends PatchOperation {
    *
    * @return the new test
    */
+  @Nonnull
   public static Test create(
-      String path,
-      JsonValue value,
-      JsonObject digest,
-      ResultOfAdd resultOfAdd
+      @Nonnull String path,
+      @Nullable JsonValue value,
+      @Nullable JsonObject digest,
+      @Nullable ResultOfAdd resultOfAdd
   ) {
     int flags = 0;
     if (value != null) {
@@ -83,7 +84,8 @@ public abstract class Test extends PatchOperation {
    *
    * @return the new test
    */
-  public static Test create(CJObject object) {
+  @Nonnull
+  public static Test create(@Nonnull CJObject object) {
     String resultName = object.optString("resultOfAdd");
     ResultOfAdd result = (resultName == null) ? null : ResultOfAdd.valueOf(resultName);
 
@@ -105,7 +107,8 @@ public abstract class Test extends PatchOperation {
    * @return the digest
    * @throws JsonException if the algorithm is invalid
    */
-  public static byte[] digest(String algorithm, JsonValue jsonValue) {
+  @Nonnull
+  public static byte[] digest(@Nullable String algorithm, @Nullable JsonValue jsonValue) {
     if (algorithm == null || algorithm.isEmpty()) {
       algorithm = DEFAULT_DIGEST;
     }
@@ -130,6 +133,7 @@ public abstract class Test extends PatchOperation {
    *
    * @return the test
    */
+  @Nonnull
   public static Test testDigest(@Nonnull String path, @Nullable String algorithm, @Nullable JsonValue value) {
     if (algorithm == null || algorithm.isEmpty()) {
       algorithm = DEFAULT_DIGEST;
@@ -147,6 +151,7 @@ public abstract class Test extends PatchOperation {
    *
    * @return the test
    */
+  @Nonnull
   public static Test testDigest(@Nonnull JsonExtendedPointer pointer, @Nullable String algorithm, @Nullable JsonValue value) {
     if (algorithm == null || algorithm.isEmpty()) {
       algorithm = DEFAULT_DIGEST;
@@ -163,7 +168,8 @@ public abstract class Test extends PatchOperation {
    *
    * @return the test
    */
-  public static Test testResult(String path, ResultOfAdd result) {
+  @Nonnull
+  public static Test testResult(@Nonnull String path, @Nonnull ResultOfAdd result) {
     return new TestResult(path, result);
   }
 
@@ -176,7 +182,8 @@ public abstract class Test extends PatchOperation {
    *
    * @return the test
    */
-  public static Test testResult(JsonExtendedPointer pointer, ResultOfAdd result) {
+  @Nonnull
+  public static Test testResult(@Nonnull JsonExtendedPointer pointer, @Nonnull ResultOfAdd result) {
     return new TestResult(pointer, result);
   }
 
@@ -189,7 +196,8 @@ public abstract class Test extends PatchOperation {
    *
    * @return the test
    */
-  public static Test testValue(String path, JsonValue value) {
+  @Nonnull
+  public static Test testValue(@Nonnull String path, @Nonnull JsonValue value) {
     return new TestValue(path, value);
   }
 
@@ -202,7 +210,8 @@ public abstract class Test extends PatchOperation {
    *
    * @return the test
    */
-  public static Test testValue(JsonExtendedPointer pointer, JsonValue value) {
+  @Nonnull
+  public static Test testValue(@Nonnull JsonExtendedPointer pointer, @Nonnull JsonValue value) {
     return new TestValue(pointer, value);
   }
 
@@ -254,13 +263,15 @@ public abstract class Test extends PatchOperation {
   /**
    * Get the expected digest of the value at the test path.
    *
-   * @return the expected digest
+   * @return the expected digest, or null if it is not applicable
    */
+  @Nullable
   public JsonValue getDigest() {
     return null;
   }
 
 
+  @Nonnull
   @Override
   public Operation getOperation() {
     return Operation.TEST;
@@ -270,8 +281,9 @@ public abstract class Test extends PatchOperation {
   /**
    * Get the expected result of an "add" operation on the test path.
    *
-   * @return the expected result
+   * @return the expected result, or null if not applicable
    */
+  @Nullable
   public ResultOfAdd getResultOfAdd() {
     return null;
   }
@@ -289,8 +301,9 @@ public abstract class Test extends PatchOperation {
   /**
    * Get the value to test against.
    *
-   * @return the value
+   * @return the value, or null if not applicable
    */
+  @Nullable
   public JsonValue getValue() {
     return null;
   }
@@ -312,6 +325,7 @@ public abstract class Test extends PatchOperation {
   protected abstract void toJsonObject(ObjectBuilder builder);
 
 
+  @Nonnull
   @Override
   public CJObject toJsonObject() {
     ObjectBuilder builder = new ObjectBuilder()

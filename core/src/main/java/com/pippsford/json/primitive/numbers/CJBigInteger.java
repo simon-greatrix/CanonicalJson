@@ -1,5 +1,6 @@
 package com.pippsford.json.primitive.numbers;
 
+import jakarta.annotation.Nonnull;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 
@@ -34,18 +35,21 @@ public class CJBigInteger extends CJNumber {
 
 
   @Override
+  @Nonnull
   public BigDecimal bigDecimalValue() {
     return new BigDecimal(value);
   }
 
 
   @Override
+  @Nonnull
   public BigInteger bigIntegerValue() {
     return value;
   }
 
 
   @Override
+  @Nonnull
   public BigInteger bigIntegerValueExact() {
     return value;
   }
@@ -92,6 +96,7 @@ public class CJBigInteger extends CJNumber {
 
 
   @Override
+  @Nonnull
   public BigInteger getValue() {
     return value;
   }

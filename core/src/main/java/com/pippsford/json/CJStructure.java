@@ -1,5 +1,6 @@
 package com.pippsford.json;
 
+import jakarta.annotation.Nonnull;
 import jakarta.json.JsonStructure;
 
 /** Mark a Canonical structure as being a JsonStructure. */
@@ -11,6 +12,7 @@ public interface CJStructure extends JsonStructure {
    *
    * @return this structure as an external value
    */
+  @Nonnull
   Object getExternalValue();
 
 }

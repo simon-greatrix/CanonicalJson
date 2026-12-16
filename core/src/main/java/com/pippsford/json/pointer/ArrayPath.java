@@ -4,6 +4,7 @@ import com.pippsford.json.CJArray;
 import com.pippsford.json.CJObject;
 import com.pippsford.json.exception.PointerIndexException;
 import com.pippsford.json.pointer.JsonExtendedPointer.ResultOfAdd;
+import jakarta.annotation.Nonnull;
 import jakarta.json.JsonArray;
 import jakarta.json.JsonObject;
 import jakarta.json.JsonValue;
@@ -27,13 +28,13 @@ class ArrayPath extends ObjectPath {
 
 
   @Override
-  public void add(JsonArray target, JsonValue value) {
+  public void add(@Nonnull JsonArray target, @Nonnull JsonValue value) {
     doAdd(get(target), value);
   }
 
 
   @Override
-  public boolean contains(PathElement other) {
+  public boolean contains(@Nonnull PathElement other) {
     PathElement otherChild = other.getChild();
     if (otherChild == null) {
       // other is a terminal, this is not, so other is less specific than this
@@ -46,7 +47,7 @@ class ArrayPath extends ObjectPath {
 
 
   @Override
-  public boolean containsValue(JsonArray target) {
+  public boolean containsValue(@Nonnull JsonArray target) {
     if (target.size() <= index) {
       return false;
     }
@@ -55,7 +56,7 @@ class ArrayPath extends ObjectPath {
 
 
   @Override
-  public void copy(JsonArray source, JsonArray target) {
+  public void copy(@Nonnull JsonArray source, @Nonnull JsonArray target) {
     while (target.size() <= index) {
       target.add(null);
     }
@@ -107,6 +108,7 @@ class ArrayPath extends ObjectPath {
   }
 
 
+  @Nonnull
   @Override
   public JsonValue getValue(JsonArray target) {
     return doGetValue(get(target));
@@ -140,8 +142,9 @@ class ArrayPath extends ObjectPath {
   }
 
 
+  @Nonnull
   @Override
-  public ResultOfAdd testAdd(JsonArray target) {
+  public ResultOfAdd testAdd(@Nonnull JsonArray target) {
     if (0 <= index && index < target.size()) {
       return doTestAdd(target.get(index));
     }

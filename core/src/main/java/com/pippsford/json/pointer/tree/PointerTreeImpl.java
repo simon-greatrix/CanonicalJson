@@ -74,6 +74,7 @@ public class PointerTreeImpl implements PointerTree {
   }
 
 
+  @Nonnull
   public List<JsonExtendedPointer> getPointers() {
     return Collections.unmodifiableList(pointers);
   }
@@ -86,7 +87,7 @@ public class PointerTreeImpl implements PointerTree {
 
 
   @Override
-  public boolean isParentOf(JsonExtendedPointer pointer) {
+  public boolean isParentOf(@Nonnull JsonExtendedPointer pointer) {
     for (JsonExtendedPointer p : pointers) {
       if (p.isParentOf(pointer)) {
         return true;

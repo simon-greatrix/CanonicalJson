@@ -1,5 +1,7 @@
 package com.pippsford.json.primitive;
 
+import jakarta.annotation.Nonnull;
+
 /**
  * Marker interface for the JTrue and JFalse Canonicals.
  *
@@ -12,6 +14,7 @@ public interface CJBoolean {
    *
    * @return the boolean value of this
    */
+  @Nonnull
   Boolean getValue();
 
 }

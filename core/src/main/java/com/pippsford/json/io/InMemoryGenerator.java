@@ -4,6 +4,8 @@ import com.pippsford.json.Canonical;
 import com.pippsford.json.builder.ArrayBuilder;
 import com.pippsford.json.builder.ObjectBuilder;
 import com.pippsford.json.primitive.CJNull;
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import jakarta.json.stream.JsonGenerationException;
 
 /**
@@ -33,6 +35,7 @@ public abstract class InMemoryGenerator<GeneratorType extends InMemoryGenerator<
     @Override
     protected GeneratorContext writeEnd() {
       GeneratorContext myParent = getParent();
+      assert myParent != null;
       myParent.writeValue(builder.build());
       return myParent;
     }
@@ -90,6 +93,7 @@ public abstract class InMemoryGenerator<GeneratorType extends InMemoryGenerator<
         throw new JsonGenerationException("Cannot end object when a key has an unwritten value");
       }
       GeneratorContext myParent = getParent();
+      assert myParent != null;
       myParent.writeValue(builder.build());
       return myParent;
     }
@@ -218,8 +222,9 @@ public abstract class InMemoryGenerator<GeneratorType extends InMemoryGenerator<
   }
 
 
+  @Nonnull
   @Override
-  public GeneratorType write(Canonical value) {
+  public GeneratorType write(@Nullable Canonical value) {
     if (value == null) {
       value = CJNull.NULL;
     }
@@ -228,6 +233,7 @@ public abstract class InMemoryGenerator<GeneratorType extends InMemoryGenerator<
   }
 
 
+  @Nonnull
   @Override
   public GeneratorType writeEnd() {
     context = context.writeEnd();
@@ -235,13 +241,15 @@ public abstract class InMemoryGenerator<GeneratorType extends InMemoryGenerator<
   }
 
 
+  @Nonnull
   @Override
-  public GeneratorType writeKey(String name) {
+  public GeneratorType writeKey(@Nonnull String name) {
     context.writeKey(name);
     return me();
   }
 
 
+  @Nonnull
   @Override
   public GeneratorType writeStartArray() {
     context = new ArrayContext(context);
@@ -249,6 +257,7 @@ public abstract class InMemoryGenerator<GeneratorType extends InMemoryGenerator<
   }
 
 
+  @Nonnull
   @Override
   public GeneratorType writeStartObject() {
     context = new ObjectContext(context);

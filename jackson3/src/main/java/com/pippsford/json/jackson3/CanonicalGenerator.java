@@ -539,12 +539,11 @@ public class CanonicalGenerator extends GeneratorBase {
    * @param isContainer is the value a container? i.e. does it have start and end markers?
    */
   public void writeRawCanonicalType(Canonical object, boolean isContainer) {
-    String json = Canonical.toCanonicalString(object);
-    Canonical raw = new CJJson(json);
+    CJJson raw = new CJJson(object);
 
     if (isContainer) {
       // The caller has already pushed the start marker, creating the container. We pop the new container off the stack and discard it.
-      RawContainer rawContainer = new RawContainer(json);
+      RawContainer rawContainer = new RawContainer(raw.getValue());
       stack.pop();
       if (!stack.isEmpty()) {
         // have to replace the link to the new container in the parent with the raw JSON
@@ -567,7 +566,7 @@ public class CanonicalGenerator extends GeneratorBase {
    * @param object the value
    */
   public void writeRawCanonicalValue(Canonical object) {
-    writeCanonical(new CJJson(Canonical.toCanonicalString(object)));
+    writeCanonical(new CJJson(object));
   }
 
 

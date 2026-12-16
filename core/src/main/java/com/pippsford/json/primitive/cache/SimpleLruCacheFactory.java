@@ -1,5 +1,7 @@
 package com.pippsford.json.primitive.cache;
 
+import jakarta.annotation.Nonnull;
+
 /**
  * A factory that creates simple LRU caches.
  *
@@ -14,7 +16,8 @@ public class SimpleLruCacheFactory implements ICacheFactory {
 
 
   @Override
-  public <K, V> ICache<K, V> create(CacheType type, int maxSize) {
+  @Nonnull
+  public <K, V> ICache<K, V> create(@Nonnull CacheType type, int maxSize) {
     if (type == CacheType.STRINGS) {
       @SuppressWarnings("unchecked")
       ICache<K, V> cache = (ICache<K, V>) new StringLruCache(maxSize);

@@ -4,6 +4,7 @@ import com.pippsford.json.exception.JsonIOException;
 import com.pippsford.json.io.PrettyOutput.Special;
 import com.pippsford.json.primitive.CJBase;
 import com.pippsford.json.primitive.CJString;
+import jakarta.annotation.Nonnull;
 import java.io.IOException;
 
 /**
@@ -62,7 +63,7 @@ class PrettyFormatter implements Formatter, Appendable {
 
 
   @Override
-  public void write(CJBase value) {
+  public void write(@Nonnull CJBase value) {
     try {
       value.writeTo(this);
     } catch (IOException exception) {
@@ -96,7 +97,7 @@ class PrettyFormatter implements Formatter, Appendable {
 
 
   @Override
-  public void writeKey(String key) {
+  public void writeKey(@Nonnull String key) {
     try {
       CJString.format(this, key);
     } catch (IOException exception) {

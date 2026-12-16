@@ -47,7 +47,7 @@ public class SimpleLruCache<K, V> implements ICache<K, V> {
 
   @Nonnull
   @Override
-  public V get(K key, Function<K, V> creator) {
+  public V get(@Nonnull K key, @Nonnull Function<K, V> creator) {
     synchronized (myCache) {
       return myCache.computeIfAbsent(key, creator);
     }

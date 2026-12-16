@@ -6,6 +6,8 @@ import com.pippsford.json.Canonical;
 import com.pippsford.json.primitive.CJBase;
 import com.pippsford.json.primitive.CJNull;
 import com.pippsford.json.primitive.CodePointOrder;
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import jakarta.json.JsonValue.ValueType;
 import jakarta.json.stream.JsonGenerationException;
 
@@ -206,7 +208,7 @@ class TrustedGenerator implements Generator<TrustedGenerator> {
 
 
   @Override
-  public TrustedGenerator write(Canonical value) {
+  @Nonnull public TrustedGenerator write(@Nullable Canonical value) {
     if (value == null) {
       context.writeValue(CJNull.NULL);
     } else if (value instanceof CJBase) {
@@ -231,21 +233,22 @@ class TrustedGenerator implements Generator<TrustedGenerator> {
 
 
   @Override
-  public TrustedGenerator writeEnd() {
+  @Nonnull public TrustedGenerator writeEnd() {
     context = context.writeEnd();
     return this;
   }
 
 
+  @Nonnull
   @Override
-  public TrustedGenerator writeKey(String name) {
+  public TrustedGenerator writeKey(@Nonnull String name) {
     context.writeKey(name);
     return this;
   }
 
 
   @Override
-  public TrustedGenerator writeStartArray() {
+  @Nonnull public TrustedGenerator writeStartArray() {
     context.prepareForValue();
     context = new ArrayContext(context);
     return this;
@@ -253,7 +256,7 @@ class TrustedGenerator implements Generator<TrustedGenerator> {
 
 
   @Override
-  public TrustedGenerator writeStartObject() {
+  @Nonnull  public TrustedGenerator writeStartObject() {
     context.prepareForValue();
     context = new ObjectContext(context);
     return this;

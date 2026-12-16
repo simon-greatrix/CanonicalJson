@@ -41,6 +41,7 @@ public interface PointerTree {
    *
    * @return the pointers
    */
+  @Nonnull
   List<JsonExtendedPointer> getPointers();
 
 
@@ -51,7 +52,7 @@ public interface PointerTree {
    *
    * @return true if the pointer has a parent in this tree
    */
-  boolean isParentOf(JsonExtendedPointer pointer);
+  boolean isParentOf(@Nonnull JsonExtendedPointer pointer);
 
 
   /**
@@ -63,6 +64,6 @@ public interface PointerTree {
    * @return the filtered copy, or null if the root was removed.
    */
   @Nullable
-  <T extends JsonStructure> T remove(T value);
+  <T extends JsonStructure> T remove(@Nullable T value);
 
 }

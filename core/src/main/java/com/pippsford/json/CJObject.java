@@ -4,6 +4,7 @@ import com.pippsford.json.CJArray.MySpliterator;
 import com.pippsford.json.builder.ObjectBuilder;
 import com.pippsford.json.exception.IncorrectTypeException;
 import com.pippsford.json.exception.MissingItemException;
+import com.pippsford.json.exception.NotJsonException;
 import com.pippsford.json.io.Generator;
 import com.pippsford.json.primitive.CJBoolean;
 import com.pippsford.json.primitive.CJFalse;
@@ -23,12 +24,12 @@ import java.util.AbstractMap.SimpleEntry;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.NavigableMap;
 import java.util.NavigableSet;
+import java.util.Objects;
 import java.util.Set;
 import java.util.Spliterator;
 import java.util.TreeMap;
@@ -536,6 +537,7 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @return the equivalent JObject
    */
+  @Nonnull
   public static CJObject asObject(Map<?, ?> map) {
     if (map instanceof CJObject) {
       return (CJObject) map;
@@ -564,6 +566,7 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @return the builder
    */
+  @Nonnull
   public static ObjectBuilder builder() {
     return new ObjectBuilder();
   }
@@ -593,7 +596,7 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
 
 
   /**
-   * A twin-constructor, which allows a sub-class to share the backing map. Changes to either instance will affect the other instance.
+   * A twin-constructor, which allows a subclass to share the backing map. Changes to either instance will affect the other instance.
    *
    * @param twin the CJObject whose backing map the new instance will share.
    */
@@ -626,6 +629,7 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
   }
 
 
+  @Nonnull
   @Override
   public CJObject asJsonObject() {
     return this;
@@ -639,7 +643,8 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @return the entry, or null
    */
-  public Entry<String, Canonical> canonicalCeilingEntry(String key) {
+  @Nullable
+  public Entry<String, Canonical> canonicalCeilingEntry(@Nonnull String key) {
     return myMap.ceilingEntry(key);
   }
 
@@ -660,6 +665,7 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @return the first entry
    */
+  @Nullable
   public Entry<String, Canonical> canonicalFirstEntry() {
     return myMap.firstEntry();
   }
@@ -672,7 +678,8 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @return the first entry
    */
-  public Entry<String, Canonical> canonicalFloorEntry(String key) {
+  @Nullable
+  public Entry<String, Canonical> canonicalFloorEntry(@Nonnull String key) {
     return myMap.floorEntry(key);
   }
 
@@ -682,7 +689,7 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @param action the consumer
    */
-  public void canonicalForEach(BiConsumer<? super String, ? super Canonical> action) {
+  public void canonicalForEach(@Nonnull BiConsumer<? super String, ? super Canonical> action) {
     myMap.forEach(action);
   }
 
@@ -694,7 +701,8 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @return the entry or null
    */
-  public Entry<String, Canonical> canonicalHigherEntry(String key) {
+  @Nullable
+  public Entry<String, Canonical> canonicalHigherEntry(@Nonnull String key) {
     return myMap.higherEntry(key);
   }
 
@@ -704,6 +712,7 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @return the entry or null
    */
+  @Nullable
   public Entry<String, Canonical> canonicalLastEntry() {
     return myMap.lastEntry();
   }
@@ -716,7 +725,8 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @return the entry or null
    */
-  public Entry<String, Canonical> canonicalLowerEntry(String key) {
+  @Nullable
+  public Entry<String, Canonical> canonicalLowerEntry(@Nonnull String key) {
     return myMap.lowerEntry(key);
   }
 
@@ -726,6 +736,7 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @return the removed first entry of this map, or {@code null} if this map is empty
    */
+  @Nullable
   public Entry<String, Canonical> canonicalPollFirstEntry() {
     return myMap.pollFirstEntry();
   }
@@ -736,6 +747,7 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @return the removed first entry of this map, or {@code null} if this map is empty
    */
+  @Nullable
   public Entry<String, Canonical> canonicalPollLastEntry() {
     return myMap.pollLastEntry();
   }
@@ -753,12 +765,15 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
 
 
   @Override
-  public Entry<String, JsonValue> ceilingEntry(String key) {
-    return new MyEntry(myMap.ceilingEntry(key));
+  @Nullable
+  public Entry<String, JsonValue> ceilingEntry(@Nonnull String key) {
+    Entry<String, Canonical> entry = myMap.ceilingEntry(key);
+    return entry != null ? new MyEntry(entry) : null;
   }
 
 
   @Override
+  @Nullable
   public String ceilingKey(String key) {
     return myMap.ceilingKey(key);
   }
@@ -771,20 +786,25 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
 
 
   @Override
+  @Nonnull
   public Comparator<? super String> comparator() {
     return myMap.comparator();
   }
 
 
   @Override
+  @Nullable
   public Canonical compute(
-      String key, @Nonnull BiFunction<? super String, ? super JsonValue, ? extends JsonValue> remappingFunction) {
-    final BiFunction<String, Canonical, Canonical> myFunction = (k, v) -> Canonical.cast(
-        remappingFunction.apply(k, v));
+      @Nonnull String key, @Nonnull BiFunction<? super String, ? super JsonValue, ? extends JsonValue> remappingFunction) {
+    final BiFunction<String, Canonical, Canonical> myFunction = (k, v) -> {
+      JsonValue jv = remappingFunction.apply(k, v);
+      return jv != null ? Canonical.cast(jv) : null;
+    };
     return myMap.compute(key, myFunction);
   }
 
 
+  @Nonnull
   @Override
   public Canonical computeIfAbsent(
       String key, @Nonnull Function<? super String, ? extends JsonValue> mappingFunction) {
@@ -793,6 +813,7 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
   }
 
 
+  @Nullable
   @Override
   public Canonical computeIfPresent(
       String key, @Nonnull BiFunction<? super String, ? super JsonValue, ? extends JsonValue> remappingFunction) {
@@ -803,29 +824,35 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
 
 
   @Override
-  public boolean containsKey(Object key) {
-    return myMap.containsKey(key);
+  public boolean containsKey(@Nonnull Object key) {
+    if (key instanceof String name) {
+      return myMap.containsKey(name);
+    }
+    return false;
   }
 
 
   @Override
-  public boolean containsValue(Object value) {
+  public boolean containsValue(@Nullable Object value) {
     return myMap.containsValue(value);
   }
 
 
+  @Nonnull
   @Override
   public CJObject copy() {
     return new CJObject(myMap, true);
   }
 
 
+  @Nonnull
   @Override
   public NavigableSet<String> descendingKeySet() {
     return myMap.descendingKeySet();
   }
 
 
+  @Nonnull
   @Override
   public CJObject descendingMap() {
     return new CJObject(myMap.descendingMap(), false);
@@ -849,38 +876,43 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
   }
 
 
+  @Nullable
   @Override
   public Entry<String, JsonValue> firstEntry() {
     return new MyEntry(myMap.firstEntry());
   }
 
 
+  @Nullable
   @Override
   public String firstKey() {
     return myMap.firstKey();
   }
 
 
+  @Nullable
   @Override
-  public Entry<String, JsonValue> floorEntry(String key) {
+  public Entry<String, JsonValue> floorEntry(@Nonnull String key) {
     return new MyEntry(myMap.floorEntry(key));
   }
 
 
+  @Nullable
   @Override
-  public String floorKey(String key) {
+  public String floorKey(@Nonnull String key) {
     return myMap.floorKey(key);
   }
 
 
   @Override
-  public void forEach(BiConsumer<? super String, ? super JsonValue> action) {
+  public void forEach(@Nonnull BiConsumer<? super String, ? super JsonValue> action) {
     myMap.forEach(action);
   }
 
 
+  @Nullable
   @Override
-  public Canonical get(Object key) {
+  public Canonical get(@Nonnull Object key) {
     return myMap.get(key);
   }
 
@@ -893,8 +925,9 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @return the array, or the default
    */
-  public CJArray getArray(String key, @Nonnull Function<String, CJArray> defaultValue) {
-    return getQuiet(CJArray.class, key, defaultValue);
+  @Nullable
+  public CJArray getArray(@Nonnull String key, @Nonnull Function<String, CJArray> defaultValue) {
+    return optional(CJArray.class, key, defaultValue);
   }
 
 
@@ -907,8 +940,8 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    * @return the array, or the default
    */
   @Nonnull
-  public CJArray getArray(String key, @Nonnull CJArray defaultValue) {
-    return getQuiet(CJArray.class, key, defaultValue);
+  public CJArray getArray(@Nonnull String key, @Nonnull CJArray defaultValue) {
+    return optional(CJArray.class, key, defaultValue);
   }
 
 
@@ -920,8 +953,8 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    * @return the array
    */
   @Nonnull
-  public CJArray getArray(String key) {
-    return getSafe(CJArray.class, ValueType.ARRAY, key);
+  public CJArray getArray(@Nonnull String key) {
+    return require(CJArray.class, ValueType.ARRAY, key);
   }
 
 
@@ -933,13 +966,13 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @return the big decimal, or the default
    */
-  @Nonnull
-  public BigDecimal getBigDecimal(String key, @Nonnull BigDecimal defaultValue) {
-    Number n = getQuiet(Number.class, key);
+  @Nullable
+  public BigDecimal getBigDecimal(@Nonnull String key, @Nullable BigDecimal defaultValue) {
+    Number n = optional(Number.class, key);
     if (n == null) {
       return defaultValue;
     }
-    return Canonical.toBigDecimal(n);
+    return Objects.requireNonNull(Canonical.toBigDecimal(n));
   }
 
 
@@ -951,8 +984,9 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @return the big decimal, or the default
    */
-  public BigDecimal getBigDecimal(String key, @Nonnull Function<String, BigDecimal> defaultValue) {
-    Number n = getQuiet(Number.class, key);
+  @Nullable
+  public BigDecimal getBigDecimal(@Nonnull String key, @Nonnull Function<String, BigDecimal> defaultValue) {
+    Number n = optional(Number.class, key);
     if (n == null) {
       return defaultValue.apply(key);
     }
@@ -968,9 +1002,9 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    * @return the big decimal
    */
   @Nonnull
-  public BigDecimal getBigDecimal(String key) {
-    Number n = getSafe(Number.class, ValueType.NUMBER, key);
-    return Canonical.toBigDecimal(n);
+  public BigDecimal getBigDecimal(@Nonnull String key) {
+    Number n = require(Number.class, ValueType.NUMBER, key);
+    return Objects.requireNonNull(Canonical.toBigDecimal(n));
   }
 
 
@@ -982,13 +1016,13 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @return the big integer, or the default
    */
-  @Nonnull
-  public BigInteger getBigInteger(String key, @Nonnull BigInteger defaultValue) {
-    Number n = getQuiet(Number.class, key);
+  @Nullable
+  public BigInteger getBigInteger(@Nonnull String key, @Nullable BigInteger defaultValue) {
+    Number n = optional(Number.class, key);
     if (n == null) {
       return defaultValue;
     }
-    return Canonical.toBigInteger(n);
+    return Objects.requireNonNull(Canonical.toBigInteger(n));
   }
 
 
@@ -1000,8 +1034,9 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @return the big integer, or the default
    */
-  public BigInteger getBigInteger(String key, @Nonnull Function<String, BigInteger> defaultValue) {
-    Number n = getQuiet(Number.class, key);
+  @Nullable
+  public BigInteger getBigInteger(@Nonnull String key, @Nonnull Function<String, BigInteger> defaultValue) {
+    Number n = optional(Number.class, key);
     if (n == null) {
       return defaultValue.apply(key);
     }
@@ -1017,9 +1052,9 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    * @return the big integer
    */
   @Nonnull
-  public BigInteger getBigInteger(String key) {
-    Number n = getSafe(Number.class, ValueType.NUMBER, key);
-    return Canonical.toBigInteger(n);
+  public BigInteger getBigInteger(@Nonnull String key) {
+    Number n = require(Number.class, ValueType.NUMBER, key);
+    return Objects.requireNonNull(Canonical.toBigInteger(n));
   }
 
 
@@ -1031,8 +1066,8 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @return the Boolean, or the default
    */
-  public boolean getBoolean(String key, boolean defaultValue) {
-    return getQuiet(Boolean.class, key, defaultValue);
+  public boolean getBoolean(@Nonnull String key, boolean defaultValue) {
+    return optional(Boolean.class, key, defaultValue);
   }
 
 
@@ -1044,8 +1079,8 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @return the Boolean, or the default
    */
-  public boolean getBoolean(String key, @Nonnull Predicate<String> defaultValue) {
-    Boolean value = getQuiet(Boolean.class, key);
+  public boolean getBoolean(@Nonnull String key, @Nonnull Predicate<String> defaultValue) {
+    Boolean value = optional(Boolean.class, key);
     return (value != null) ? value : defaultValue.test(key);
   }
 
@@ -1055,8 +1090,8 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @return the Boolean
    */
-  public boolean getBoolean(String key) {
-    Canonical canonical = getCanonical(key);
+  public boolean getBoolean(@Nonnull String key) {
+    Canonical canonical = get(key);
     if (canonical == null) {
       throw new MissingItemException(key, IS_BOOLEAN);
     }
@@ -1073,10 +1108,15 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @param name the key
    *
-   * @return the canonical JSON value
+   * @return the canonical JSON value, or null if there is no such mapping
    */
-  public Canonical getCanonical(String name) {
-    return get(name);
+  @Nonnull
+  public Canonical getCanonical(@Nonnull String name) {
+    Canonical canonical = get(name);
+    if (canonical == null) {
+      throw new MissingItemException(name);
+    }
+    return canonical;
   }
 
 
@@ -1088,7 +1128,7 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @return the double, or the default
    */
-  public double getDouble(String key, double defaultValue) {
+  public double getDouble(@Nonnull String key, double defaultValue) {
     Double n = optDouble(key);
     return (n != null) ? n : defaultValue;
   }
@@ -1102,7 +1142,7 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @return the double, or the default
    */
-  public double getDouble(String key, @Nonnull ToDoubleFunction<String> defaultValue) {
+  public double getDouble(@Nonnull String key, @Nonnull ToDoubleFunction<String> defaultValue) {
     Double n = optDouble(key);
     return (n != null) ? n : defaultValue.applyAsDouble(key);
   }
@@ -1115,8 +1155,8 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @return the double
    */
-  public double getDouble(String key) {
-    Canonical p = getCanonical(key);
+  public double getDouble(@Nonnull String key) {
+    Canonical p = get(key);
     if (p == null) {
       throw new MissingItemException(key, ValueType.NUMBER);
     }
@@ -1128,6 +1168,7 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
   }
 
 
+  @Nonnull
   @Override
   public Map<String, Object> getExternalValue() {
     TreeMap<String, Object> map = new TreeMap<>();
@@ -1146,8 +1187,8 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @return the integer, or the default
    */
-  public int getInt(String key, int defaultValue) {
-    Number n = getQuiet(Number.class, key);
+  public int getInt(@Nonnull String key, int defaultValue) {
+    Number n = optional(Number.class, key);
     return (n != null) ? n.intValue() : defaultValue;
   }
 
@@ -1160,8 +1201,8 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @return the integer, or the default
    */
-  public int getInt(String key, @Nonnull ToIntFunction<String> defaultValue) {
-    Number n = getQuiet(Number.class, key);
+  public int getInt(@Nonnull String key, @Nonnull ToIntFunction<String> defaultValue) {
+    Number n = optional(Number.class, key);
     return (n != null) ? n.intValue() : defaultValue.applyAsInt(key);
   }
 
@@ -1172,14 +1213,15 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    * @return the integer
    */
   @Override
-  public int getInt(String key) {
-    return getSafe(Number.class, ValueType.NUMBER, key).intValue();
+  public int getInt(@Nonnull String key) {
+    return require(Number.class, ValueType.NUMBER, key).intValue();
   }
 
 
   @Override
-  public CJArray getJsonArray(String name) {
-    return optJsonSafe(CJArray.class, ValueType.ARRAY, name);
+  @Nullable
+  public CJArray getJsonArray(@Nonnull String name) {
+    return optional(CJArray.class, name);
   }
 
 
@@ -1193,8 +1235,9 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    * @throws IncorrectTypeException if the value to which the specified name is mapped is not assignable to JsonTrue
    *                                or JsonFalse types
    */
-  public CJBoolean getJsonBoolean(String name) {
-    Canonical canonical = getCanonical(name);
+  @Nullable
+  public CJBoolean getJsonBoolean(@Nonnull String name) {
+    Canonical canonical = get(name);
     if (canonical == null) {
       return null;
     }
@@ -1205,20 +1248,23 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
   }
 
 
+  @Nullable
   @Override
-  public CJNumber getJsonNumber(String name) {
+  public CJNumber getJsonNumber(@Nonnull String name) {
     return optJsonSafe(CJNumber.class, ValueType.NUMBER, name);
   }
 
 
   @Override
-  public CJObject getJsonObject(String name) {
+  @Nullable
+  public CJObject getJsonObject(@Nonnull String name) {
     return optJsonSafe(CJObject.class, ValueType.OBJECT, name);
   }
 
 
   @Override
-  public CJString getJsonString(String name) {
+  @Nullable
+  public CJString getJsonString(@Nonnull String name) {
     return optJsonSafe(CJString.class, ValueType.STRING, name);
   }
 
@@ -1230,10 +1276,11 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @return the value
    */
-  public Canonical getJsonValue(String key) {
-    Canonical canonical = getCanonical(key);
+  @Nullable
+  public Canonical getJsonValue(@Nonnull String key) {
+    Canonical canonical = get(key);
     if (canonical == null) {
-      throw new MissingItemException(key, EnumSet.allOf(ValueType.class));
+      throw new MissingItemException(key);
     }
     return canonical;
   }
@@ -1247,10 +1294,11 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @return the value
    */
-  public Canonical getJsonValue(String key, JsonValue defaultValue) {
-    Canonical canonical = getCanonical(key);
+  @Nullable
+  public Canonical getJsonValue(@Nonnull String key, @Nullable JsonValue defaultValue) {
+    Canonical canonical = get(key);
     if (canonical == null) {
-      return Canonical.cast(defaultValue);
+      return defaultValue != null ? Canonical.cast(defaultValue) : null;
     }
     return canonical;
   }
@@ -1264,10 +1312,12 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @return the value
    */
-  public Canonical getJsonValue(String key, @Nonnull Function<String, JsonValue> defaultValue) {
-    Canonical canonical = getCanonical(key);
+  @Nullable
+  public Canonical getJsonValue(@Nonnull String key, @Nonnull Function<String, JsonValue> defaultValue) {
+    Canonical canonical = get(key);
     if (canonical == null) {
-      return Canonical.cast(defaultValue.apply(key));
+      JsonValue jv = defaultValue.apply(key);
+      return jv != null ? Canonical.cast(jv) : null;
     }
     return canonical;
   }
@@ -1281,8 +1331,8 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @return the long, or the default
    */
-  public long getLong(String key, long defaultValue) {
-    Number n = getQuiet(Number.class, key);
+  public long getLong(@Nonnull String key, long defaultValue) {
+    Number n = optional(Number.class, key);
     return (n != null) ? n.longValue() : defaultValue;
   }
 
@@ -1295,8 +1345,8 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @return the long, or the default
    */
-  public long getLong(String key, @Nonnull ToLongFunction<String> defaultValue) {
-    Number n = getQuiet(Number.class, key);
+  public long getLong(@Nonnull String key, @Nonnull ToLongFunction<String> defaultValue) {
+    Number n = optional(Number.class, key);
     return (n != null) ? n.longValue() : defaultValue.applyAsLong(key);
   }
 
@@ -1308,8 +1358,8 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @return the long
    */
-  public long getLong(String key) {
-    Number n = getSafe(Number.class, ValueType.NUMBER, key);
+  public long getLong(@Nonnull String key) {
+    Number n = require(Number.class, ValueType.NUMBER, key);
     return n.longValue();
   }
 
@@ -1322,8 +1372,9 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @return the object, or the default
    */
-  public CJObject getObject(String key, @Nonnull Function<String, CJObject> defaultValue) {
-    return getQuiet(CJObject.class, key, defaultValue);
+  @Nullable
+  public CJObject getObject(@Nonnull String key, @Nonnull Function<String, CJObject> defaultValue) {
+    return optional(CJObject.class, key, defaultValue);
   }
 
 
@@ -1335,8 +1386,9 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @return the object, or the default
    */
-  public CJObject getObject(String key, CJObject defaultValue) {
-    return getQuiet(CJObject.class, key, defaultValue);
+  @Nullable
+  public CJObject getObject(@Nonnull String key, @Nullable CJObject defaultValue) {
+    return optional(CJObject.class, key, defaultValue);
   }
 
 
@@ -1348,55 +1400,20 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    * @return the object
    */
   @Nonnull
-  public CJObject getObject(String key) {
-    return getSafe(CJObject.class, ValueType.OBJECT, key);
+  public CJObject getObject(@Nonnull String key) {
+    return require(CJObject.class, ValueType.OBJECT, key);
   }
 
 
   @Override
-  public Canonical getOrDefault(Object key, JsonValue defaultValue) {
-    if (!(key instanceof String)) {
+  @Nullable
+  public Canonical getOrDefault(@Nonnull Object key, @Nullable JsonValue defaultValue) {
+    if (!(key instanceof String name)) {
       return null;
     }
 
-    Canonical value = myMap.get((String) key);
-    return value != null ? value : Canonical.cast(defaultValue);
-  }
-
-
-  private <T> T getQuiet(Class<T> clazz, String key) {
-    return getQuiet(clazz, key, (Function<String, T>) k -> null);
-  }
-
-
-  private <T> T getQuiet(Class<T> clazz, String key, Function<String, T> function) {
-    Canonical canonical = getCanonical(key);
-    if (canonical == null) {
-      return function.apply(key);
-    }
-    Object value = canonical.getValue();
-    if (clazz.isInstance(value)) {
-      return clazz.cast(value);
-    }
-    return function.apply(key);
-  }
-
-
-  private <T> T getQuiet(Class<T> clazz, String key, T defaultValue) {
-    return getQuiet(clazz, key, (Function<String, T>) k -> defaultValue);
-  }
-
-
-  private <T> T getSafe(Class<T> clazz, ValueType type, String key) {
-    Canonical canonical = getCanonical(key);
-    if (canonical == null) {
-      throw new MissingItemException(key, type);
-    }
-    Object value = canonical.getValue();
-    if (clazz.isInstance(value)) {
-      return clazz.cast(value);
-    }
-    throw new IncorrectTypeException(key, type, canonical.getValueType());
+    Canonical value = myMap.get(name);
+    return value != null ? value : (defaultValue != null ? Canonical.cast(defaultValue) : null);
   }
 
 
@@ -1408,8 +1425,9 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @return the String, or the default
    */
-  public String getString(String key, @Nonnull UnaryOperator<String> defaultValue) {
-    return getQuiet(String.class, key, defaultValue);
+  @Nullable
+  public String getString(@Nonnull String key, @Nonnull UnaryOperator<String> defaultValue) {
+    return optional(String.class, key, defaultValue);
   }
 
 
@@ -1421,8 +1439,9 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @return the String, or the default
    */
-  public String getString(String key, String defaultValue) {
-    return getQuiet(String.class, key, defaultValue);
+  @Nullable
+  public String getString(@Nonnull String key, @Nullable String defaultValue) {
+    return optional(String.class, key, defaultValue);
   }
 
 
@@ -1432,19 +1451,21 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    * @return the String
    */
   @Nonnull
-  public String getString(String key) {
-    return getSafe(String.class, ValueType.STRING, key);
+  public String getString(@Nonnull String key) {
+    return require(String.class, ValueType.STRING, key);
   }
 
 
+  @Nonnull
   @Override
   public CJObject getValue() {
     return this;
   }
 
 
+  @Nullable
   @Override
-  public <T> T getValue(Class<T> reqType, T defaultValue) {
+  public <T> T getValue(@Nonnull Class<T> reqType, @Nullable T defaultValue) {
     if (reqType.isInstance(this)) {
       return reqType.cast(this);
     }
@@ -1452,12 +1473,14 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
   }
 
 
+  @Nonnull
   @Override
-  public <T> T getValueSafe(Class<T> reqType) {
+  public <T> T getValueSafe(@Nonnull Class<T> reqType) {
     return reqType.cast(this);
   }
 
 
+  @Nonnull
   @Override
   public ValueType getValueType() {
     return ValueType.OBJECT;
@@ -1470,26 +1493,30 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
   }
 
 
-  public CJObject headMap(String toKey, boolean inclusive) {
+  @Nonnull
+  public CJObject headMap(@Nonnull String toKey, boolean inclusive) {
     return new CJObject(myMap.headMap(toKey, inclusive), false);
   }
 
 
   @Override
   @Nonnull
-  public CJObject headMap(String toKey) {
+  public CJObject headMap(@Nonnull String toKey) {
     return new CJObject(myMap.headMap(toKey, false), false);
   }
 
 
   @Override
-  public Entry<String, JsonValue> higherEntry(String key) {
-    return new MyEntry(myMap.higherEntry(key));
+  @Nullable
+  public Entry<String, JsonValue> higherEntry(@Nonnull String key) {
+    Entry<String, Canonical> entry = myMap.higherEntry(key);
+    return entry != null ? new MyEntry(entry) : null;
   }
 
 
+  @Nullable
   @Override
-  public String higherKey(String key) {
+  public String higherKey(@Nonnull String key) {
     return myMap.higherKey(key);
   }
 
@@ -1501,8 +1528,8 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
 
 
   @Override
-  public boolean isNull(String name) {
-    Canonical p = getCanonical(name);
+  public boolean isNull(@Nonnull String name) {
+    Canonical p = get(name);
     if (p == null) {
       throw new MissingItemException(name, ValueType.NULL);
     }
@@ -1520,8 +1547,8 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *     required type.
    * @throws MissingItemException if the property does not exist
    */
-  public boolean isType(String key, ValueType type) {
-    Canonical canonical = getCanonical(key);
+  public boolean isType(@Nonnull String key, @Nonnull ValueType type) {
+    Canonical canonical = get(key);
     if (canonical == null) {
       throw new MissingItemException(key, type);
     }
@@ -1537,40 +1564,51 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
 
 
   @Override
+  @Nullable
   public Entry<String, JsonValue> lastEntry() {
-    return new MyEntry(myMap.lastEntry());
+    Entry<String, Canonical> entry = myMap.lastEntry();
+    return entry != null ? new MyEntry(entry) : null;
   }
 
 
+  @Nonnull
   @Override
   public String lastKey() {
     return myMap.lastKey();
   }
 
 
+  @Nullable
   @Override
-  public Entry<String, JsonValue> lowerEntry(String key) {
-    return new MyEntry(myMap.lowerEntry(key));
+  public Entry<String, JsonValue> lowerEntry(@Nonnull String key) {
+    Entry<String, Canonical> entry = myMap.lowerEntry(key);
+    return entry != null ? new MyEntry(entry) : null;
   }
 
 
+  @Nullable
   @Override
-  public String lowerKey(String key) {
+  public String lowerKey(@Nonnull String key) {
     return myMap.lowerKey(key);
   }
 
 
   @Override
+  @Nullable
   public JsonValue merge(
-      String key,
+      @Nonnull String key,
       @Nonnull JsonValue value,
       @Nonnull BiFunction<? super JsonValue, ? super JsonValue, ? extends JsonValue> remappingFunction
   ) {
-    final BinaryOperator<Canonical> myFunction = (v1, v2) -> Canonical.cast(remappingFunction.apply(v1, v2));
+    final BinaryOperator<Canonical> myFunction = (v1, v2) -> {
+      JsonValue jv = remappingFunction.apply(v1, v2);
+      return jv != null ? Canonical.cast(jv) : null;
+    };
     return myMap.merge(key, Canonical.cast(value), myFunction);
   }
 
 
+  @Nonnull
   @Override
   public NavigableSet<String> navigableKeySet() {
     return myMap.navigableKeySet();
@@ -1585,8 +1623,8 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    * @return the array, or null
    */
   @Nullable
-  public CJArray optArray(String key) {
-    return getQuiet(CJArray.class, key);
+  public CJArray optArray(@Nonnull String key) {
+    return optional(CJArray.class, key);
   }
 
 
@@ -1598,8 +1636,8 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    * @return the big decimal, or null
    */
   @Nullable
-  public BigDecimal optBigDecimal(String key) {
-    Number n = getQuiet(Number.class, key);
+  public BigDecimal optBigDecimal(@Nonnull String key) {
+    Number n = optional(Number.class, key);
     return Canonical.toBigDecimal(n);
   }
 
@@ -1612,8 +1650,8 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    * @return the big integer, or null
    */
   @Nullable
-  public BigInteger optBigInteger(String key) {
-    Number n = getQuiet(Number.class, key);
+  public BigInteger optBigInteger(@Nonnull String key) {
+    Number n = optional(Number.class, key);
     return Canonical.toBigInteger(n);
   }
 
@@ -1626,8 +1664,20 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    * @return the Boolean, or null
    */
   @Nullable
-  public Boolean optBoolean(String key) {
-    return getQuiet(Boolean.class, key);
+  public Boolean optBoolean(@Nonnull String key) {
+    return optional(Boolean.class, key);
+  }
+
+
+  /**
+   * Get the canonical JSON value stored under the specified key.
+   *
+   * @param name the key
+   *
+   * @return the canonical JSON value, or null if there is no such mapping
+   */
+  public Canonical optCanonical(@Nonnull String name) {
+    return get(name);
   }
 
 
@@ -1639,8 +1689,8 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    * @return the double, or null
    */
   @Nullable
-  public Double optDouble(String key) {
-    Canonical p = getCanonical(key);
+  public Double optDouble(@Nonnull String key) {
+    Canonical p = get(key);
     if (p == null) {
       return null;
     }
@@ -1656,14 +1706,15 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    * @return the integer, or null
    */
   @Nullable
-  public Integer optInt(String key) {
-    Number n = getQuiet(Number.class, key);
+  public Integer optInt(@Nonnull String key) {
+    Number n = optional(Number.class, key);
     return (n != null) ? n.intValue() : null;
   }
 
 
-  private <T extends Canonical> T optJsonSafe(Class<T> clazz, ValueType type, String key) {
-    Canonical canonical = getCanonical(key);
+  @Nullable
+  private <T extends Canonical> T optJsonSafe(@Nonnull Class<T> clazz, @Nonnull ValueType type, @Nonnull String key) {
+    Canonical canonical = get(key);
     if (canonical == null) {
       return null;
     }
@@ -1681,8 +1732,8 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @return the value
    */
-  public JsonValue optJsonValue(String key) {
-    return getCanonical(key);
+  public JsonValue optJsonValue(@Nonnull String key) {
+    return get(key);
   }
 
 
@@ -1694,8 +1745,8 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    * @return the long, or null
    */
   @Nullable
-  public Long optLong(String key) {
-    Number n = getQuiet(Number.class, key);
+  public Long optLong(@Nonnull String key) {
+    Number n = optional(Number.class, key);
     return (n != null) ? n.longValue() : null;
   }
 
@@ -1708,8 +1759,8 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    * @return the object, or null
    */
   @Nullable
-  public CJObject optObject(String key) {
-    return getQuiet(CJObject.class, key);
+  public CJObject optObject(@Nonnull String key) {
+    return optional(CJObject.class, key);
   }
 
 
@@ -1721,8 +1772,8 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    * @return the String, or null
    */
   @Nullable
-  public String optString(String key) {
-    return getQuiet(String.class, key);
+  public String optString(@Nonnull String key) {
+    return optional(String.class, key);
   }
 
 
@@ -1762,6 +1813,30 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
   }
 
 
+  private <T> T optional(@Nonnull Class<T> clazz, @Nonnull String key) {
+    return optional(clazz, key, (Function<String, T>) k -> null);
+  }
+
+
+  private <T> T optional(@Nonnull Class<T> clazz, @Nonnull String key, @Nonnull Function<String, T> function) {
+    Canonical canonical = get(key);
+    if (canonical == null) {
+      return function.apply(key);
+    }
+    Object value = canonical.getValue();
+    if (clazz.isInstance(value)) {
+      return clazz.cast(value);
+    }
+    return function.apply(key);
+  }
+
+
+  private <T> T optional(Class<T> clazz, @Nonnull String key, @Nullable T defaultValue) {
+    return optional(clazz, key, (Function<String, T>) k -> defaultValue);
+  }
+
+
+  @Nullable
   @Override
   public Entry<String, JsonValue> pollFirstEntry() {
     Entry<String, Canonical> entry = canonicalPollFirstEntry();
@@ -1769,6 +1844,7 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
   }
 
 
+  @Nullable
   @Override
   public Entry<String, JsonValue> pollLastEntry() {
     Entry<String, Canonical> entry = canonicalPollLastEntry();
@@ -1776,8 +1852,9 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
   }
 
 
+  @Nullable
   @Override
-  public JsonValue put(String key, JsonValue value) {
+  public JsonValue put(@Nonnull String key, @Nullable JsonValue value) {
     return myMap.put(key, Canonical.cast(value));
   }
 
@@ -1790,8 +1867,9 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @return the old value
    */
-  public Canonical put(String key, Canonical value) {
-    return myMap.put(key, value);
+  @Nullable
+  public Canonical put(@Nonnull String key, @Nullable Canonical value) {
+    return myMap.put(key, value != null ? value : CJNull.NULL);
   }
 
 
@@ -1800,7 +1878,7 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @param key the key
    */
-  public void put(String key) {
+  public void put(@Nonnull String key) {
     put(key, CJNull.NULL);
   }
 
@@ -1813,7 +1891,7 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @return the old value
    */
-  public JsonValue put(String key, Boolean value) {
+  public JsonValue put(@Nonnull String key, @Nullable Boolean value) {
     if (value != null) {
       return put(key, value ? CJTrue.TRUE : CJFalse.FALSE);
     }
@@ -1827,7 +1905,7 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    * @param key   the key
    * @param value the value
    */
-  public void put(String key, CJArray value) {
+  public void put(@Nonnull String key, @Nullable CJArray value) {
     if (value != null) {
       put(key, (Canonical) value);
     } else {
@@ -1842,7 +1920,7 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    * @param key   the key
    * @param value the value
    */
-  public void put(String key, CJObject value) {
+  public void put(@Nonnull String key, @Nullable CJObject value) {
     if (value != null) {
       put(key, (Canonical) value);
     } else {
@@ -1857,7 +1935,7 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    * @param key   the key
    * @param value the value
    */
-  public void put(String key, Number value) {
+  public void put(@Nonnull String key, @Nullable Number value) {
     if (value != null) {
       put(key, CJNumber.cast(value));
     } else {
@@ -1872,7 +1950,7 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    * @param key   the key
    * @param value the value
    */
-  public void put(String key, String value) {
+  public void put(@Nonnull String key, @Nullable String value) {
     if (value != null) {
       put(key, CJString.create(value));
     } else {
@@ -1887,8 +1965,8 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    * @param m the map of values
    */
   public void putAll(@Nonnull Map<? extends String, ? extends JsonValue> m) {
-    if (m instanceof CJObject) {
-      myMap.putAll(((CJObject) m).myMap);
+    if (m instanceof CJObject cjObject) {
+      myMap.putAll(cjObject.myMap);
     } else {
       for (Entry<? extends String, ? extends JsonValue> e : m.entrySet()) {
         put(e.getKey(), e.getValue());
@@ -1897,21 +1975,29 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
   }
 
 
+  @Nullable
   @Override
-  public Canonical putIfAbsent(String key, JsonValue value) {
+  public Canonical putIfAbsent(@Nonnull String key, @Nullable JsonValue value) {
     return myMap.putIfAbsent(key, Canonical.cast(value));
   }
 
 
+  @Nullable
   @Override
-  public Canonical remove(Object key) {
+  public Canonical remove(@Nonnull Object key) {
     return myMap.remove(key);
   }
 
 
   @Override
-  public boolean remove(Object key, Object value) {
-    return myMap.remove(key, value);
+  public boolean remove(@Nonnull Object key, @Nullable Object value) {
+    Canonical canonical;
+    try {
+      canonical = Canonical.cast(value);
+    } catch (NotJsonException e) {
+      return false;
+    }
+    return myMap.remove(key, canonical);
   }
 
 
@@ -1923,13 +2009,13 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    * @return the array removed
    */
   @Nullable
-  public CJArray removeArray(String key) {
-    Canonical canonical = getCanonical(key);
+  public CJArray removeArray(@Nonnull String key) {
+    Canonical canonical = get(key);
     if (canonical == null || canonical.getValueType() != ValueType.ARRAY) {
       return null;
     }
     remove(key);
-    return (CJArray) canonical.getValue();
+    return canonical.asJsonArray();
   }
 
 
@@ -1941,8 +2027,8 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    * @return the Boolean removed
    */
   @Nullable
-  public Boolean removeBoolean(String key) {
-    Canonical canonical = getCanonical(key);
+  public Boolean removeBoolean(@Nonnull String key) {
+    Canonical canonical = get(key);
     if (canonical == null || !IS_BOOLEAN.contains(canonical.getValueType())) {
       return null;
     }
@@ -1956,8 +2042,8 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @param key the key to remove, if it is null
    */
-  public void removeNull(String key) {
-    Canonical canonical = getCanonical(key);
+  public void removeNull(@Nonnull String key) {
+    Canonical canonical = get(key);
     if (canonical != null && canonical.getValueType() == ValueType.NULL) {
       remove(key);
     }
@@ -1972,8 +2058,8 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    * @return the number removed
    */
   @Nullable
-  public Number removeNumber(String key) {
-    Canonical canonical = getCanonical(key);
+  public Number removeNumber(@Nonnull String key) {
+    Canonical canonical = get(key);
     if (canonical == null || canonical.getValueType() != ValueType.NUMBER) {
       return null;
     }
@@ -1990,13 +2076,13 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    * @return the object removed
    */
   @Nullable
-  public CJObject removeObject(String key) {
-    Canonical canonical = getCanonical(key);
+  public CJObject removeObject(@Nonnull String key) {
+    Canonical canonical = get(key);
     if (canonical == null || canonical.getValueType() != ValueType.OBJECT) {
       return null;
     }
     remove(key);
-    return (CJObject) canonical.getValue();
+    return canonical.asJsonObject();
   }
 
 
@@ -2008,8 +2094,8 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    * @return the String that was removed
    */
   @Nullable
-  public String removeString(String key) {
-    Canonical canonical = getCanonical(key);
+  public String removeString(@Nonnull String key) {
+    Canonical canonical = get(key);
     if (canonical == null || canonical.getValueType() != ValueType.STRING) {
       return null;
     }
@@ -2019,21 +2105,35 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
 
 
   @Override
-  public boolean replace(String key, JsonValue oldValue, JsonValue newValue) {
+  public boolean replace(@Nonnull String key, @Nullable JsonValue oldValue, @Nullable JsonValue newValue) {
     return myMap.replace(key, Canonical.cast(oldValue), Canonical.cast(newValue));
   }
 
 
   @Override
-  public Canonical replace(String key, JsonValue value) {
+  @Nullable
+  public Canonical replace(@Nonnull String key, @Nullable JsonValue value) {
     return myMap.replace(key, Canonical.cast(value));
   }
 
 
   @Override
-  public void replaceAll(BiFunction<? super String, ? super JsonValue, ? extends JsonValue> function) {
+  public void replaceAll(@Nonnull BiFunction<? super String, ? super JsonValue, ? extends JsonValue> function) {
     final BiFunction<String, Canonical, Canonical> myFunction = (k, v) -> Canonical.cast(function.apply(k, v));
     myMap.replaceAll(myFunction);
+  }
+
+
+  private <T> T require(Class<T> clazz, ValueType type, String key) {
+    Canonical canonical = get(key);
+    if (canonical == null) {
+      throw new MissingItemException(key, type);
+    }
+    Object value = canonical.getValue();
+    if (clazz.isInstance(value)) {
+      return clazz.cast(value);
+    }
+    throw new IncorrectTypeException(key, type, canonical.getValueType());
   }
 
 
@@ -2044,31 +2144,34 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
 
 
   @Override
-  public CJObject subMap(String fromKey, boolean fromInclusive, String toKey, boolean toInclusive) {
+  @Nonnull
+  public CJObject subMap(@Nonnull String fromKey, boolean fromInclusive, @Nonnull String toKey, boolean toInclusive) {
     return new CJObject(myMap.subMap(fromKey, fromInclusive, toKey, toInclusive), false);
   }
 
 
   @Override
   @Nonnull
-  public CJObject subMap(String fromKey, String toKey) {
+  public CJObject subMap(@Nonnull String fromKey, @Nonnull String toKey) {
     return new CJObject(myMap.subMap(fromKey, true, toKey, false), false);
   }
 
 
   @Override
-  public CJObject tailMap(String fromKey, boolean inclusive) {
+  @Nonnull
+  public CJObject tailMap(@Nonnull String fromKey, boolean inclusive) {
     return new CJObject(myMap.tailMap(fromKey, inclusive), false);
   }
 
 
   @Override
   @Nonnull
-  public CJObject tailMap(String fromKey) {
+  public CJObject tailMap(@Nonnull String fromKey) {
     return new CJObject(myMap.tailMap(fromKey, true), false);
   }
 
 
+  @Nonnull
   @Override
   public String toCanonicalString() {
     StringBuilder buf = new StringBuilder();
@@ -2083,6 +2186,7 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
   }
 
 
+  @Nonnull
   @Override
   public String toPrettyString() {
     StringBuilder buf = new StringBuilder();
@@ -2108,6 +2212,7 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @return an unmodifiable instance
    */
+  @Nonnull
   public CJObject unmodifiable() {
     return new CJObject(myMap, false, Collections::unmodifiableNavigableMap);
   }
@@ -2121,7 +2226,7 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
 
 
   @Override
-  public void writeTo(Appendable writer) throws IOException {
+  public void writeTo(@Nonnull Appendable writer) throws IOException {
     writer.append('{');
     boolean isNotFirst = false;
     for (Map.Entry<String, JsonValue> e : entrySet()) {

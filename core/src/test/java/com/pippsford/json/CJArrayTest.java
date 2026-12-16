@@ -12,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
+import com.pippsford.json.exception.BadIndexException;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.Arrays;
@@ -400,13 +401,13 @@ public class CJArrayTest {
     try {
       ja.getArray(10);
       fail();
-    } catch (MissingItemException e) {
+    } catch (BadIndexException e) {
       // correct
     }
     try {
       ja.getArray(-1);
       fail();
-    } catch (MissingItemException e) {
+    } catch (BadIndexException e) {
       // correct
     }
   }
@@ -438,13 +439,13 @@ public class CJArrayTest {
     try {
       ja.getBigDecimal(10);
       fail();
-    } catch (MissingItemException e) {
+    } catch (BadIndexException e) {
       // correct
     }
     try {
       ja.getBigDecimal(-1);
       fail();
-    } catch (MissingItemException e) {
+    } catch (BadIndexException e) {
       // correct
     }
   }
@@ -476,13 +477,13 @@ public class CJArrayTest {
     try {
       ja.getBigInteger(10);
       fail();
-    } catch (MissingItemException e) {
+    } catch (BadIndexException e) {
       // correct
     }
     try {
       ja.getBigInteger(-1);
       fail();
-    } catch (MissingItemException e) {
+    } catch (BadIndexException e) {
       // correct
     }
   }
@@ -513,13 +514,13 @@ public class CJArrayTest {
     try {
       ja.getBoolean(10);
       fail();
-    } catch (MissingItemException e) {
+    } catch (BadIndexException e) {
       // correct
     }
     try {
       ja.getBoolean(-1);
       fail();
-    } catch (MissingItemException e) {
+    } catch (BadIndexException e) {
       // correct
     }
   }
@@ -548,13 +549,13 @@ public class CJArrayTest {
     try {
       ja.getDouble(10);
       fail();
-    } catch (MissingItemException e) {
+    } catch (BadIndexException e) {
       // correct
     }
     try {
       ja.getDouble(-1);
       fail();
-    } catch (MissingItemException e) {
+    } catch (BadIndexException e) {
       // correct
     }
 
@@ -592,13 +593,13 @@ public class CJArrayTest {
     try {
       ja.getInt(10);
       fail();
-    } catch (MissingItemException e) {
+    } catch (BadIndexException e) {
       // correct
     }
     try {
       ja.getInt(-1);
       fail();
-    } catch (MissingItemException e) {
+    } catch (BadIndexException e) {
       // correct
     }
   }
@@ -610,8 +611,8 @@ public class CJArrayTest {
     assertTrue(ja.getJsonBoolean(1).getValue());
     assertFalse(ja.getJsonBoolean(2).getValue());
     assertThrows(IncorrectTypeException.class, () -> ja.getJsonBoolean(0));
-    assertThrows(IndexOutOfBoundsException.class, () -> ja.getJsonBoolean(10));
-    assertThrows(IndexOutOfBoundsException.class, () -> ja.getJsonBoolean(-1));
+    assertThrows(BadIndexException.class, () -> ja.getJsonBoolean(10));
+    assertThrows(BadIndexException.class, () -> ja.getJsonBoolean(-1));
   }
 
 
@@ -666,13 +667,13 @@ public class CJArrayTest {
     try {
       ja.getLong(10);
       fail();
-    } catch (MissingItemException e) {
+    } catch (BadIndexException e) {
       // correct
     }
     try {
       ja.getLong(-1);
       fail();
-    } catch (MissingItemException e) {
+    } catch (BadIndexException e) {
       // correct
     }
   }
@@ -706,13 +707,13 @@ public class CJArrayTest {
     try {
       ja.getObject(10);
       fail();
-    } catch (MissingItemException e) {
+    } catch (BadIndexException e) {
       // correct
     }
     try {
       ja.getObject(-1);
       fail();
-    } catch (MissingItemException e) {
+    } catch (BadIndexException e) {
       // correct
     }
   }
@@ -741,13 +742,13 @@ public class CJArrayTest {
     try {
       ja.getString(10);
       fail();
-    } catch (MissingItemException e) {
+    } catch (BadIndexException e) {
       // correct
     }
     try {
       ja.getString(-1);
       fail();
-    } catch (MissingItemException e) {
+    } catch (BadIndexException e) {
       // correct
     }
   }

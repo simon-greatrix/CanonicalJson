@@ -2,6 +2,7 @@ package com.pippsford.json.pointer;
 
 import com.pippsford.json.exception.PointerIndexException;
 import com.pippsford.json.pointer.JsonExtendedPointer.ResultOfAdd;
+import jakarta.annotation.Nonnull;
 import jakarta.json.JsonArray;
 import jakarta.json.JsonValue;
 
@@ -22,7 +23,7 @@ class ArrayTerminal extends ObjectTerminal {
 
 
   @Override
-  public void add(JsonArray target, JsonValue value) {
+  public void add(@Nonnull JsonArray target, @Nonnull JsonValue value) {
     try {
       target.add(index, value);
     } catch (IndexOutOfBoundsException e) {
@@ -37,20 +38,20 @@ class ArrayTerminal extends ObjectTerminal {
 
 
   @Override
-  public boolean contains(PathElement other) {
+  public boolean contains(@Nonnull PathElement other) {
     // indices must match
     return index == other.getIndex();
   }
 
 
   @Override
-  public boolean containsValue(JsonArray target) {
+  public boolean containsValue(@Nonnull JsonArray target) {
     return index < target.size();
   }
 
 
   @Override
-  public void copy(JsonArray source, JsonArray target) {
+  public void copy(@Nonnull JsonArray source, @Nonnull JsonArray target) {
     while (target.size() <= index) {
       target.add(null);
     }
@@ -69,6 +70,7 @@ class ArrayTerminal extends ObjectTerminal {
   }
 
 
+  @Nonnull
   @Override
   public JsonValue getValue(JsonArray target) {
     try {
@@ -114,8 +116,9 @@ class ArrayTerminal extends ObjectTerminal {
   }
 
 
+  @Nonnull
   @Override
-  public ResultOfAdd testAdd(JsonArray target) {
+  public ResultOfAdd testAdd(@Nonnull JsonArray target) {
     return (0 < index && index <= target.size()) ? ResultOfAdd.CREATE : ResultOfAdd.FAIL;
   }
 

@@ -1,6 +1,7 @@
 package com.pippsford.json;
 
 import com.pippsford.json.builder.ArrayBuilder;
+import com.pippsford.json.exception.BadIndexException;
 import com.pippsford.json.exception.IncorrectTypeException;
 import com.pippsford.json.exception.MissingItemException;
 import com.pippsford.json.io.Generator;
@@ -78,7 +79,7 @@ import java.util.stream.Stream;
  * <dt><code>get<i>Type</i>(index)</code></dt>
  * <dd>
  * <ul>
- * <li>If the index is less than zero, or greater than or equal to the size of this array, throws a {@link MissingItemException}.
+ * <li>If the index is less than zero, or greater than or equal to the size of this array, throws a {@link BadIndexException}.
  * <li>If the entry is not the required type, throws an {@link IncorrectTypeException}.
  * <li>Otherwise returns the entry
  * </ul>
@@ -219,8 +220,11 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    *
    * @return the JsonArray
    */
-  public static CJArray asArray(@Nonnull Collection<?> c) {
-    Objects.requireNonNull(c);
+  @Nonnull
+  public static CJArray asArray(@Nullable Collection<?> c) {
+    if (c == null) {
+      return new CJArray();
+    }
 
     if (c instanceof CJArray) {
       return (CJArray) c;
@@ -238,8 +242,9 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    *
    * @param value the object, that must be an array
    *
-   * @return the
+   * @return the CJArray equivalent.
    */
+  @Nonnull
   public static CJArray asArrayFromArray(@Nonnull Object value) {
     Objects.requireNonNull(value);
     if (!value.getClass().isArray()) {
@@ -259,6 +264,7 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    *
    * @return the builder
    */
+  @Nonnull
   public static ArrayBuilder builder() {
     return new ArrayBuilder();
   }
@@ -310,7 +316,7 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    *
    * @param c the collection of values
    */
-  public CJArray(Collection<?> c) {
+  public CJArray(@Nullable Collection<?> c) {
     myList = new ArrayList<>(asArray(c).myList);
   }
 
@@ -332,7 +338,7 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    *
    * @return true
    */
-  public boolean add(Boolean value) {
+  public boolean add(@Nullable Boolean value) {
     return add(CJTrue.valueOf(value));
   }
 
@@ -343,7 +349,7 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    * @param index the index
    * @param value the value
    */
-  public void add(int index, Boolean value) {
+  public void add(int index, @Nullable Boolean value) {
     add(index, CJTrue.valueOf(value));
   }
 
@@ -354,13 +360,13 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    * @param index  the index
    * @param number the number
    */
-  public void add(int index, Number number) {
+  public void add(int index, @Nullable Number number) {
     add(index, number != null ? CJNumber.cast(number) : CJNull.NULL);
   }
 
 
   @Override
-  public void add(int index, JsonValue element) {
+  public void add(int index, @Nullable JsonValue element) {
     myList.add(index, Canonical.cast(element));
   }
 
@@ -371,7 +377,7 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    * @param index  the index
    * @param string the string
    */
-  public void add(int index, String string) {
+  public void add(int index, @Nullable String string) {
     add(index, string != null ? CJString.create(string) : CJNull.NULL);
   }
 
@@ -383,13 +389,13 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    *
    * @return true
    */
-  public boolean add(Number number) {
+  public boolean add(@Nullable Number number) {
     return add(number != null ? CJNumber.cast(number) : CJNull.NULL);
   }
 
 
   @Override
-  public boolean add(JsonValue e) {
+  public boolean add(@Nullable JsonValue e) {
     return myList.add(Canonical.cast(e));
   }
 
@@ -401,7 +407,7 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    *
    * @return true
    */
-  public boolean add(String string) {
+  public boolean add(@Nullable String string) {
     return add(string != null ? CJString.create(string) : CJNull.NULL);
   }
 
@@ -438,6 +444,7 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
   }
 
 
+  @Nonnull
   @Override
   public CJArray asJsonArray() {
     return this;
@@ -449,7 +456,7 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    *
    * @param action the consumer
    */
-  public void canonicalForEach(Consumer<? super Canonical> action) {
+  public void canonicalForEach(@Nonnull Consumer<? super Canonical> action) {
     myList.forEach(action);
   }
 
@@ -470,6 +477,7 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    *
    * @return the list iterator
    */
+  @Nonnull
   public ListIterator<Canonical> canonicalListIterator() {
     return myList.listIterator();
   }
@@ -482,6 +490,7 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    *
    * @return the list iterator
    */
+  @Nonnull
   public ListIterator<Canonical> canonicalListIterator(int index) {
     return myList.listIterator(index);
   }
@@ -520,14 +529,27 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
   }
 
 
+  private void checkIndex(int index) {
+    int s = size();
+    if (index < 0 || s <= index) {
+      throw new BadIndexException(s - 1, index);
+    }
+  }
+
+
   @Override
   public void clear() {
     myList.clear();
   }
 
 
+  /**
+   * {@inheritDoc}
+   *
+   * <p>NOTE: This method makes no distinction between JSON null and Java null.</p>
+   */
   @Override
-  public boolean contains(Object o) {
+  public boolean contains(@Nullable Object o) {
     return myList.contains(Canonical.cast(o));
   }
 
@@ -543,6 +565,7 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
   }
 
 
+  @Nonnull
   @Override
   public CJArray copy() {
     CJArray other = new CJArray(this);
@@ -575,13 +598,15 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
 
 
   @Override
-  public void forEach(Consumer<? super JsonValue> action) {
+  public void forEach(@Nonnull Consumer<? super JsonValue> action) {
     myList.forEach(action);
   }
 
 
+  @Nonnull
   @Override
   public Canonical get(int index) {
+    checkIndex(index);
     return myList.get(index);
   }
 
@@ -594,12 +619,13 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    *
    * @return the array, or the default
    */
-  public CJArray getArray(int index, IntFunction<JsonArray> defaultValue) {
+  @Nullable
+  public CJArray getArray(int index, @Nonnull IntFunction<JsonArray> defaultValue) {
     IntFunction<CJArray> function = x -> {
       JsonArray array = defaultValue.apply(x);
       return array != null ? asArray(array) : null;
     };
-    return getQuiet(CJArray.class, index, function);
+    return optional(CJArray.class, index, function);
   }
 
 
@@ -611,9 +637,10 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    *
    * @return the array, or the default
    */
-  public CJArray getArray(int index, JsonArray defaultValue) {
+  @Nullable
+  public CJArray getArray(int index, @Nullable JsonArray defaultValue) {
     CJArray defaultArray = defaultValue != null ? asArray(defaultValue) : null;
-    return getQuiet(CJArray.class, index, defaultArray);
+    return optional(CJArray.class, index, defaultArray);
   }
 
 
@@ -626,7 +653,7 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    */
   @Nonnull
   public CJArray getArray(int index) {
-    return getSafe(CJArray.class, ValueType.ARRAY, index);
+    return require(CJArray.class, ValueType.ARRAY, index);
   }
 
 
@@ -638,8 +665,9 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    *
    * @return the big decimal, or the default
    */
-  public BigDecimal getBigDecimal(int index, BigDecimal defaultValue) {
-    Number n = getQuiet(Number.class, index);
+  @Nullable
+  public BigDecimal getBigDecimal(int index, @Nullable BigDecimal defaultValue) {
+    Number n = optional(Number.class, index);
     if (n == null) {
       return defaultValue;
     }
@@ -655,8 +683,9 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    *
    * @return the big decimal, or the default
    */
-  public BigDecimal getBigDecimal(int index, IntFunction<BigDecimal> defaultValue) {
-    Number n = getQuiet(Number.class, index);
+  @Nullable
+  public BigDecimal getBigDecimal(int index, @Nonnull IntFunction<BigDecimal> defaultValue) {
+    Number n = optional(Number.class, index);
     if (n == null) {
       return defaultValue.apply(index);
     }
@@ -673,8 +702,10 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    */
   @Nonnull
   public BigDecimal getBigDecimal(int index) {
-    Number n = getSafe(Number.class, ValueType.NUMBER, index);
-    return Canonical.toBigDecimal(n);
+    Number n = require(Number.class, ValueType.NUMBER, index);
+    BigDecimal value = Canonical.toBigDecimal(n);
+    assert value != null;
+    return value;
   }
 
 
@@ -686,8 +717,9 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    *
    * @return the big integer, or the default
    */
-  public BigInteger getBigInteger(int index, BigInteger defaultValue) {
-    Number n = getQuiet(Number.class, index);
+  @Nullable
+  public BigInteger getBigInteger(int index, @Nullable BigInteger defaultValue) {
+    Number n = optional(Number.class, index);
     if (n == null) {
       return defaultValue;
     }
@@ -703,8 +735,9 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    *
    * @return the big integer, or the default
    */
-  public BigInteger getBigInteger(int index, IntFunction<BigInteger> defaultValue) {
-    Number n = getQuiet(Number.class, index);
+  @Nullable
+  public BigInteger getBigInteger(int index, @Nonnull IntFunction<BigInteger> defaultValue) {
+    Number n = optional(Number.class, index);
     if (n == null) {
       return defaultValue.apply(index);
     }
@@ -721,8 +754,10 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    */
   @Nonnull
   public BigInteger getBigInteger(int index) {
-    Number n = getSafe(Number.class, ValueType.NUMBER, index);
-    return Canonical.toBigInteger(n);
+    Number n = require(Number.class, ValueType.NUMBER, index);
+    BigInteger value = Canonical.toBigInteger(n);
+    assert value != null;
+    return value;
   }
 
 
@@ -735,7 +770,7 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    * @return the Boolean, or the default
    */
   public boolean getBoolean(int index, boolean defaultValue) {
-    return getQuiet(Boolean.class, index, defaultValue);
+    return optional(Boolean.class, index, defaultValue);
   }
 
 
@@ -747,8 +782,8 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    *
    * @return the Boolean, or the default
    */
-  public boolean getBoolean(int index, IntPredicate defaultValue) {
-    Boolean value = getQuiet(Boolean.class, index);
+  public boolean getBoolean(int index, @Nonnull IntPredicate defaultValue) {
+    Boolean value = optional(Boolean.class, index);
     return (value != null) ? value : defaultValue.test(index);
   }
 
@@ -761,9 +796,7 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    * @return the Boolean
    */
   public boolean getBoolean(int index) {
-    if (index < 0 || size() <= index) {
-      throw new MissingItemException(index, IS_BOOLEAN);
-    }
+    checkIndex(index);
     JsonValue canonical = get(index);
     Object value = Canonical.getValue(canonical);
     if (value instanceof Boolean) {
@@ -780,6 +813,7 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    *
    * @return the canonical JSON value
    */
+  @Nonnull
   public Canonical getCanonical(int i) {
     return myList.get(i);
   }
@@ -821,9 +855,7 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    * @return the double
    */
   public double getDouble(int index) {
-    if (index < 0 || size() <= index) {
-      throw new MissingItemException(index, ValueType.NUMBER);
-    }
+    checkIndex(index);
     JsonValue primitive = get(index);
     Double d = CJNumber.toDouble(primitive);
     if (d != null) {
@@ -833,6 +865,7 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
   }
 
 
+  @Nonnull
   @Override
   public List<Object> getExternalValue() {
     ArrayList<Object> list = new ArrayList<>(size());
@@ -852,7 +885,7 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    * @return the integer, or the default
    */
   public int getInt(int index, int defaultValue) {
-    Number n = getQuiet(Number.class, index);
+    Number n = optional(Number.class, index);
     return (n != null) ? n.intValue() : defaultValue;
   }
 
@@ -865,8 +898,8 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    *
    * @return the integer, or the default
    */
-  public int getInt(int index, IntUnaryOperator defaultValue) {
-    Number n = getQuiet(Number.class, index);
+  public int getInt(int index, @Nonnull IntUnaryOperator defaultValue) {
+    Number n = optional(Number.class, index);
     return (n != null) ? n.intValue() : defaultValue.applyAsInt(index);
   }
 
@@ -878,13 +911,14 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    */
   @Override
   public int getInt(int index) {
-    return getSafe(Number.class, ValueType.NUMBER, index).intValue();
+    return require(Number.class, ValueType.NUMBER, index).intValue();
   }
 
 
   @Override
+  @Nonnull
   public CJArray getJsonArray(int index) {
-    return optJsonSafe(CJArray.class, ValueType.ARRAY, index);
+    return requireJson(CJArray.class, ValueType.ARRAY, index);
   }
 
 
@@ -898,6 +932,7 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    * @throws IncorrectTypeException if the value to which the specified index is mapped is not assignable to JsonTrue
    *                                or JsonFalse types
    */
+  @Nonnull
   public CJBoolean getJsonBoolean(int index) {
     Canonical canonical = get(index);
     if (canonical instanceof CJBoolean cjBoolean) {
@@ -908,21 +943,24 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
   }
 
 
+  @Nonnull
   @Override
   public CJNumber getJsonNumber(int index) {
-    return optJsonSafe(CJNumber.class, ValueType.NUMBER, index);
+    return requireJson(CJNumber.class, ValueType.NUMBER, index);
   }
 
 
+  @Nonnull
   @Override
   public CJObject getJsonObject(int index) {
-    return optJsonSafe(CJObject.class, ValueType.OBJECT, index);
+    return requireJson(CJObject.class, ValueType.OBJECT, index);
   }
 
 
+  @Nonnull
   @Override
   public CJString getJsonString(int index) {
-    return optJsonSafe(CJString.class, ValueType.STRING, index);
+    return requireJson(CJString.class, ValueType.STRING, index);
   }
 
 
@@ -935,7 +973,7 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    * @return the long, or the default
    */
   public long getLong(int index, IntToLongFunction defaultValue) {
-    Number n = getQuiet(Number.class, index);
+    Number n = optional(Number.class, index);
     return (n != null) ? n.longValue() : defaultValue.applyAsLong(index);
   }
 
@@ -949,7 +987,7 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    * @return the long, or the default
    */
   public long getLong(int index, long defaultValue) {
-    Number n = getQuiet(Number.class, index);
+    Number n = optional(Number.class, index);
     return (n != null) ? n.longValue() : defaultValue;
   }
 
@@ -962,7 +1000,7 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    * @return the long
    */
   public long getLong(int index) {
-    Number n = getSafe(Number.class, ValueType.NUMBER, index);
+    Number n = require(Number.class, ValueType.NUMBER, index);
     return n.longValue();
   }
 
@@ -980,7 +1018,7 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
       JsonObject object = defaultValue.apply(x);
       return object != null ? CJObject.asObject(object) : null;
     };
-    return getQuiet(CJObject.class, index, defaultObject);
+    return optional(CJObject.class, index, defaultObject);
   }
 
 
@@ -994,7 +1032,7 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    */
   public CJObject getObject(int index, JsonObject defaultValue) {
     CJObject defaultObject = (defaultValue != null) ? CJObject.asObject(defaultValue) : null;
-    return getQuiet(CJObject.class, index, defaultObject);
+    return optional(CJObject.class, index, defaultObject);
   }
 
 
@@ -1007,42 +1045,7 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    */
   @Nonnull
   public CJObject getObject(int index) {
-    return getSafe(CJObject.class, ValueType.OBJECT, index);
-  }
-
-
-  private <T> T getQuiet(Class<T> clazz, int index) {
-    return getQuiet(clazz, index, (IntFunction<T>) i -> null);
-  }
-
-
-  private <T> T getQuiet(Class<T> clazz, int index, IntFunction<T> function) {
-    if (index < 0 || size() <= index) {
-      return function.apply(index);
-    }
-    Object value = myList.get(index).getValue();
-    if (clazz.isInstance(value)) {
-      return clazz.cast(value);
-    }
-    return function.apply(index);
-  }
-
-
-  private <T> T getQuiet(Class<T> clazz, int index, T defaultValue) {
-    return getQuiet(clazz, index, (IntFunction<T>) i -> defaultValue);
-  }
-
-
-  private <T> T getSafe(Class<T> clazz, ValueType type, int index) {
-    if (index < 0 || size() <= index) {
-      throw new MissingItemException(index, type);
-    }
-    Canonical canonical = myList.get(index);
-    Object value = canonical.getValue();
-    if (clazz.isInstance(value)) {
-      return clazz.cast(value);
-    }
-    throw new IncorrectTypeException(index, type, canonical.getValueType());
+    return require(CJObject.class, ValueType.OBJECT, index);
   }
 
 
@@ -1054,8 +1057,9 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    *
    * @return the String, or the default
    */
-  public String getString(int index, IntFunction<String> defaultValue) {
-    return getQuiet(String.class, index, defaultValue);
+  @Nullable
+  public String getString(int index, @Nonnull IntFunction<String> defaultValue) {
+    return optional(String.class, index, defaultValue);
   }
 
 
@@ -1067,8 +1071,9 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    *
    * @return the String, or the default
    */
-  public String getString(int index, String defaultValue) {
-    return getQuiet(String.class, index, defaultValue);
+  @Nullable
+  public String getString(int index, @Nullable String defaultValue) {
+    return optional(String.class, index, defaultValue);
   }
 
 
@@ -1082,12 +1087,13 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
   @Nonnull
   @Override
   public String getString(int index) {
-    return getSafe(String.class, ValueType.STRING, index);
+    return require(String.class, ValueType.STRING, index);
   }
 
 
+  @Nullable
   @Override
-  public <T> T getValue(Class<T> reqType, T defaultValue) {
+  public <T> T getValue(@Nonnull Class<T> reqType, @Nullable T defaultValue) {
     if (reqType.isInstance(this)) {
       return reqType.cast(this);
     }
@@ -1095,32 +1101,37 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
   }
 
 
+  @Nonnull
   @Override
   public CJArray getValue() {
     return this;
   }
 
 
+  @Nonnull
   @Override
-  public <T> T getValueSafe(Class<T> reqType) {
+  public <T> T getValueSafe(@Nonnull Class<T> reqType) {
     return reqType.cast(this);
   }
 
 
+  @Nonnull
   @Override
   public ValueType getValueType() {
     return ValueType.ARRAY;
   }
 
 
+  @Nonnull
   @Override
   public <T extends JsonValue> List<T> getValuesAs(Class<T> clazz) {
     return getValuesAs(clazz::cast);
   }
 
 
+  @Nonnull
   @Override
-  public <T, K extends JsonValue> List<T> getValuesAs(Function<K, T> func) {
+  public <T, K extends JsonValue> List<T> getValuesAs(@Nonnull Function<K, T> func) {
     ArrayList<T> array = new ArrayList<>(size());
     forEach(jv -> {
       @SuppressWarnings("unchecked")
@@ -1137,6 +1148,11 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
   }
 
 
+  /**
+   * {@inheritDoc}
+   *
+   * <p>NOTE: This method does not distinguish between JSON null and Java null.</p>
+   */
   @Override
   public int indexOf(Object o) {
     return myList.indexOf(Canonical.cast(o));
@@ -1163,7 +1179,7 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
 
 
   @Override
-  public int lastIndexOf(Object o) {
+  public int lastIndexOf(@Nullable Object o) {
     return myList.lastIndexOf(Canonical.cast(o));
   }
 
@@ -1191,7 +1207,7 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    */
   @Nullable
   public CJArray optArray(int index) {
-    return getQuiet(CJArray.class, index);
+    return optional(CJArray.class, index);
   }
 
 
@@ -1204,7 +1220,7 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    */
   @Nullable
   public BigDecimal optBigDecimal(int index) {
-    Number n = getQuiet(Number.class, index);
+    Number n = optional(Number.class, index);
     return Canonical.toBigDecimal(n);
   }
 
@@ -1216,9 +1232,9 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    *
    * @return the big integer, or null
    */
-  @Nonnull
+  @Nullable
   public BigInteger optBigInteger(int index) {
-    Number n = getQuiet(Number.class, index);
+    Number n = optional(Number.class, index);
     return Canonical.toBigInteger(n);
   }
 
@@ -1232,7 +1248,7 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    */
   @Nullable
   public Boolean optBoolean(int index) {
-    return getQuiet(Boolean.class, index);
+    return optional(Boolean.class, index);
   }
 
 
@@ -1262,17 +1278,8 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    */
   @Nullable
   public Integer optInt(int index) {
-    Number n = getQuiet(Number.class, index);
+    Number n = optional(Number.class, index);
     return (n != null) ? n.intValue() : null;
-  }
-
-
-  private <T extends Canonical> T optJsonSafe(Class<T> clazz, ValueType type, int index) {
-    Canonical canonical = myList.get(index);
-    if (clazz.isInstance(canonical)) {
-      return clazz.cast(canonical);
-    }
-    throw new IncorrectTypeException(index, type, canonical.getValueType());
   }
 
 
@@ -1285,7 +1292,7 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    */
   @Nullable
   public Long optLong(int index) {
-    Number n = getQuiet(Number.class, index);
+    Number n = optional(Number.class, index);
     return (n != null) ? n.longValue() : null;
   }
 
@@ -1299,7 +1306,7 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    */
   @Nullable
   public CJObject optObject(int index) {
-    return getQuiet(CJObject.class, index);
+    return optional(CJObject.class, index);
   }
 
 
@@ -1312,7 +1319,7 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    */
   @Nullable
   public String optString(int index) {
-    return getQuiet(String.class, index);
+    return optional(String.class, index);
   }
 
 
@@ -1368,6 +1375,30 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
   }
 
 
+  @Nullable
+  private <T> T optional(@Nonnull Class<T> clazz, int index) {
+    return optional(clazz, index, (IntFunction<T>) i -> null);
+  }
+
+
+  @Nullable
+  private <T> T optional(@Nonnull Class<T> clazz, int index, @Nonnull IntFunction<T> function) {
+    if (index < 0 || size() <= index) {
+      return function.apply(index);
+    }
+    Object value = myList.get(index).getValue();
+    if (clazz.isInstance(value)) {
+      return clazz.cast(value);
+    }
+    return function.apply(index);
+  }
+
+
+  private <T> T optional(@Nonnull Class<T> clazz, int index, @Nullable T defaultValue) {
+    return optional(clazz, index, (IntFunction<T>) i -> defaultValue);
+  }
+
+
   @Override
   @Nonnull
   public Stream<JsonValue> parallelStream() {
@@ -1375,14 +1406,21 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
   }
 
 
+  @Nonnull
   @Override
   public Canonical remove(int index) {
+    checkIndex(index);
     return myList.remove(index);
   }
 
 
+  /**
+   * {@inheritDoc}
+   *
+   * <p>NOTE: This method makes no distinction between JSON null and Java null.</p>
+   */
   @Override
-  public boolean remove(Object o) {
+  public boolean remove(@Nullable Object o) {
     return myList.remove(Canonical.cast(o));
   }
 
@@ -1411,6 +1449,29 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
   }
 
 
+  private <T> T require(@Nonnull Class<T> clazz, @Nonnull ValueType type, int index) {
+    checkIndex(index);
+    Canonical canonical = myList.get(index);
+    Object value = canonical.getValue();
+    if (clazz.isInstance(value)) {
+      return clazz.cast(value);
+    }
+    throw new IncorrectTypeException(index, type, canonical.getValueType());
+  }
+
+
+  private <T> T requireJson(@Nonnull Class<T> clazz, @Nonnull ValueType type, int index) {
+    if (index < 0 || size() <= index) {
+      throw new MissingItemException(index, type);
+    }
+    Canonical canonical = myList.get(index);
+    if (clazz.isInstance(canonical)) {
+      return clazz.cast(canonical);
+    }
+    throw new IncorrectTypeException(index, type, canonical.getValueType());
+  }
+
+
   @Override
   public boolean retainAll(@Nonnull Collection<?> c) {
     HashSet<Canonical> set = new HashSet<>();
@@ -1423,7 +1484,7 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
 
   @Override
   @Nonnull
-  public Canonical set(int index, JsonValue element) {
+  public Canonical set(int index, @Nullable JsonValue element) {
     return myList.set(index, Canonical.cast(element));
   }
 
@@ -1437,7 +1498,7 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    * @return the old value
    */
   @Nonnull
-  public Canonical set(int index, Boolean value) {
+  public Canonical set(int index, @Nullable Boolean value) {
     return myList.set(index, CJTrue.valueOf(value));
   }
 
@@ -1451,7 +1512,7 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    * @return the old value
    */
   @Nonnull
-  public Canonical set(int index, Number number) {
+  public Canonical set(int index, @Nullable Number number) {
     Canonical p = (number != null) ? CJNumber.cast(number) : CJNull.NULL;
     return myList.set(index, p);
   }
@@ -1466,7 +1527,7 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    * @return the old value
    */
   @Nonnull
-  public Canonical set(int index, String string) {
+  public Canonical set(int index, @Nullable String string) {
     Canonical p = (string != null) ? CJString.create(string) : CJNull.NULL;
     return myList.set(index, p);
   }
@@ -1492,7 +1553,7 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
 
 
   @Override
-  public void sort(Comparator<? super JsonValue> c) {
+  public void sort(@Nullable Comparator<? super JsonValue> c) {
     myList.sort(c);
   }
 
@@ -1533,11 +1594,13 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
 
 
   @Override
+  @Nonnull
   public <T> T[] toArray(@Nonnull IntFunction<T[]> generator) {
     return myList.toArray(generator);
   }
 
 
+  @Nonnull
   @Override
   public String toCanonicalString() {
     StringBuilder buf = new StringBuilder();
@@ -1552,6 +1615,7 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
   }
 
 
+  @Nonnull
   @Override
   public String toPrettyString() {
     StringBuilder buf = new StringBuilder();
@@ -1577,13 +1641,14 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    *
    * @return an unmodifiable view onto the same data
    */
+  @Nonnull
   public CJArray unmodifiable() {
     return new CJArray(Collections.unmodifiableList(myList));
   }
 
 
   @Override
-  public void writeTo(Appendable writer) throws IOException {
+  public void writeTo(@Nonnull Appendable writer) throws IOException {
     writer.append('[');
     int length = size();
     for (int i = 0; i < length; i++) {

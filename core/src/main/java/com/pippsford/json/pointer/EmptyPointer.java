@@ -82,6 +82,7 @@ public class EmptyPointer implements JsonExtendedPointer {
   }
 
 
+  @Nonnull
   @Override
   public String getPath() {
     return "";
@@ -101,13 +102,13 @@ public class EmptyPointer implements JsonExtendedPointer {
 
 
   @Override
-  public boolean isParentOf(JsonExtendedPointer other) {
+  public boolean isParentOf(@Nonnull JsonExtendedPointer other) {
     return true;
   }
 
 
   @Override
-  public JsonValue optValue(JsonStructure target) {
+  public JsonValue optValue(@Nonnull JsonStructure target) {
     return target;
   }
 
@@ -124,8 +125,9 @@ public class EmptyPointer implements JsonExtendedPointer {
   }
 
 
+  @Nonnull
   @Override
-  public ResultOfAdd testAdd(JsonStructure target) {
+  public ResultOfAdd testAdd(@Nonnull JsonStructure target) {
     return ResultOfAdd.UPDATE;
   }
 

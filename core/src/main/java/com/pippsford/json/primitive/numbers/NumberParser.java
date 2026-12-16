@@ -6,6 +6,8 @@ import static com.pippsford.json.parser.Parser.safe;
 import com.pippsford.json.io.Input;
 import com.pippsford.json.primitive.cache.CacheManager;
 import com.pippsford.json.primitive.cache.ICache;
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import jakarta.json.stream.JsonParsingException;
 import java.math.BigDecimal;
 import java.math.BigInteger;
@@ -275,7 +277,7 @@ public class NumberParser {
    *
    * @return true if the number's type is an integer of 64 bits ore less.
    */
-  public static boolean isPrimitiveIntegerType(Number n) {
+  public static boolean isPrimitiveIntegerType(@Nullable Number n) {
     if (n == null) {
       return false;
     }
@@ -296,7 +298,7 @@ public class NumberParser {
    *
    * @param input the input to read from
    */
-  public NumberParser(Input input) {
+  public NumberParser(@Nonnull Input input) {
     this.input = input;
   }
 
@@ -333,6 +335,7 @@ public class NumberParser {
    * @return the parsed number
    * @throws JsonParsingException if the input is invalid
    */
+  @Nonnull
   public CJNumber parse(int r) {
     StringBuilder buf = new StringBuilder();
     buf.append((char) r);

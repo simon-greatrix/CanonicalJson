@@ -2,6 +2,8 @@ package com.pippsford.json.merge;
 
 import com.pippsford.json.CJObject;
 import com.pippsford.json.Canonical;
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import jakarta.json.JsonMergePatch;
 import jakarta.json.JsonObject;
 import jakarta.json.JsonValue;
@@ -48,7 +50,7 @@ public class Merge implements JsonMergePatch {
    *
    * @param patch the specification of the patch
    */
-  public Merge(JsonValue patch) {
+  public Merge(@Nullable JsonValue patch) {
     this.patch = Canonical.cast(patch).copy();
   }
 
@@ -61,7 +63,8 @@ public class Merge implements JsonMergePatch {
    * @return the new value
    */
   @Override
-  public JsonValue apply(JsonValue target) {
+  @Nonnull
+  public JsonValue apply(@Nullable JsonValue target) {
     // Create a copy
     JsonValue copy = Canonical.create(target);
 
@@ -71,6 +74,7 @@ public class Merge implements JsonMergePatch {
 
 
   @Override
+  @Nonnull
   public JsonValue toJsonValue() {
     return patch;
   }

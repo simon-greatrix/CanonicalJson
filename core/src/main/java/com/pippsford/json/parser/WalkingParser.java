@@ -4,6 +4,7 @@ import com.pippsford.json.CJArray;
 import com.pippsford.json.CJObject;
 import com.pippsford.json.Canonical;
 import com.pippsford.json.exception.RecursiveValueException;
+import jakarta.annotation.Nonnull;
 import jakarta.json.JsonNumber;
 import jakarta.json.JsonString;
 import jakarta.json.JsonValue;
@@ -89,6 +90,7 @@ abstract class WalkingParser extends BaseIterator<Event> {
   protected abstract Event fetchNextImpl();
 
 
+  @Nonnull
   public CJArray getArray() {
     Canonical value = getValue();
     checkType(value, ValueType.ARRAY);
@@ -96,6 +98,7 @@ abstract class WalkingParser extends BaseIterator<Event> {
   }
 
 
+  @Nonnull
   public BigDecimal getBigDecimal() {
     return getNumber().bigDecimalValue();
   }
@@ -118,6 +121,7 @@ abstract class WalkingParser extends BaseIterator<Event> {
   }
 
 
+  @Nonnull
   public CJObject getObject() {
     Canonical value = getValue();
     checkType(value, ValueType.OBJECT);
@@ -130,6 +134,7 @@ abstract class WalkingParser extends BaseIterator<Event> {
   }
 
 
+  @Nonnull
   public String getString() {
     JsonValue value = getValue();
     if (value.getValueType() == ValueType.NUMBER) {

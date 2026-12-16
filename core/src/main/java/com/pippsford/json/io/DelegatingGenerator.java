@@ -1,6 +1,8 @@
 package com.pippsford.json.io;
 
 import com.pippsford.json.Canonical;
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import jakarta.json.stream.JsonGenerator;
 
 /**
@@ -55,13 +57,15 @@ public class DelegatingGenerator<GeneratorType extends DelegatingGenerator<Gener
   }
 
 
+  @Nonnull
   @Override
-  public GeneratorType write(Canonical value) {
+  public GeneratorType write(@Nullable Canonical value) {
     delegate = delegate.write(value);
     return me();
   }
 
 
+  @Nonnull
   @Override
   public GeneratorType writeEnd() {
     delegate = delegate.writeEnd();
@@ -69,13 +73,15 @@ public class DelegatingGenerator<GeneratorType extends DelegatingGenerator<Gener
   }
 
 
+  @Nonnull
   @Override
-  public GeneratorType writeKey(String name) {
+  public GeneratorType writeKey(@Nonnull String name) {
     delegate = delegate.writeKey(name);
     return me();
   }
 
 
+  @Nonnull
   @Override
   public GeneratorType writeStartArray() {
     delegate = delegate.writeStartArray();
@@ -83,6 +89,7 @@ public class DelegatingGenerator<GeneratorType extends DelegatingGenerator<Gener
   }
 
 
+  @Nonnull
   @Override
   public GeneratorType writeStartObject() {
     delegate = delegate.writeStartObject();

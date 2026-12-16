@@ -1,5 +1,7 @@
 package com.pippsford.json.io;
 
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
@@ -21,7 +23,7 @@ public class ByteArrayGenerator extends DelegatingGenerator<ByteArrayGenerator> 
    *
    * @param factory the factory used to create the generator.
    */
-  public ByteArrayGenerator(GeneratorFactory factory) {
+  public ByteArrayGenerator(@Nullable GeneratorFactory factory) {
     delegate = Objects.requireNonNullElseGet(factory, () -> new GeneratorFactory(null)).createGenerator(buffer);
   }
 
@@ -31,7 +33,7 @@ public class ByteArrayGenerator extends DelegatingGenerator<ByteArrayGenerator> 
    *
    * @param config the configuration for the factory used to create the generator.
    */
-  public ByteArrayGenerator(Map<String, ?> config) {
+  public ByteArrayGenerator(@Nullable Map<String, ?> config) {
     delegate = new GeneratorFactory(config).createGenerator(buffer);
   }
 
@@ -50,6 +52,7 @@ public class ByteArrayGenerator extends DelegatingGenerator<ByteArrayGenerator> 
    *
    * @return the byte array
    */
+  @Nonnull
   public byte[] toByteArray() {
     return buffer.toByteArray();
   }

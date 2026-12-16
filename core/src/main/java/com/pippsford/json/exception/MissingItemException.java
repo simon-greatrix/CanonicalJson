@@ -18,6 +18,8 @@ public class MissingItemException extends NullPointerException {
   @Serial
   private static final long serialVersionUID = 1L;
 
+  private static final Set<ValueType> ALL = Collections.unmodifiableSet(EnumSet.allOf(ValueType.class));
+
   /** The expected types. */
   private final Set<ValueType> expected;
 
@@ -31,6 +33,16 @@ public class MissingItemException extends NullPointerException {
   /**
    * New instance.
    *
+   * @param index the index that was missing
+   */
+  public MissingItemException(int index) {
+    this(index, ALL);
+  }
+
+
+  /**
+   * New instance.
+   *
    * @param index    the index that was missing
    * @param expected the expected type
    */
@@ -39,6 +51,16 @@ public class MissingItemException extends NullPointerException {
     this.index = index;
     key = null;
     this.expected = Collections.unmodifiableSet(EnumSet.of(expected));
+  }
+
+
+  /**
+   * New instance.
+   *
+   * @param key the key that was missing.
+   */
+  public MissingItemException(String key) {
+    this(key, ALL);
   }
 
 

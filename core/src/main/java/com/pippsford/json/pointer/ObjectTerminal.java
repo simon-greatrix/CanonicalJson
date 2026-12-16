@@ -3,6 +3,7 @@ package com.pippsford.json.pointer;
 import com.pippsford.json.exception.NoSuchValueException;
 import com.pippsford.json.exception.PointerMismatchException;
 import com.pippsford.json.pointer.JsonExtendedPointer.ResultOfAdd;
+import jakarta.annotation.Nonnull;
 import jakarta.json.JsonArray;
 import jakarta.json.JsonObject;
 import jakarta.json.JsonValue;
@@ -28,44 +29,44 @@ class ObjectTerminal implements PathElement {
 
 
   @Override
-  public void add(JsonArray target, JsonValue value) {
+  public void add(@Nonnull JsonArray target, @Nonnull JsonValue value) {
     throw needObject();
   }
 
 
   @Override
-  public void add(JsonObject target, JsonValue value) {
+  public void add(@Nonnull JsonObject target, @Nonnull JsonValue value) {
     target.put(key, value);
   }
 
 
   @Override
-  public boolean contains(PathElement other) {
+  public boolean contains(@Nonnull PathElement other) {
     // keys must match
     return Objects.equals(key, other.getKey());
   }
 
 
   @Override
-  public boolean containsValue(JsonArray target) {
+  public boolean containsValue(@Nonnull JsonArray target) {
     throw needObject();
   }
 
 
   @Override
-  public boolean containsValue(JsonObject target) {
+  public boolean containsValue(@Nonnull JsonObject target) {
     return target.containsKey(key);
   }
 
 
   @Override
-  public void copy(JsonArray source, JsonArray target) {
+  public void copy(@Nonnull JsonArray source, @Nonnull JsonArray target) {
     // No way this can match.
   }
 
 
   @Override
-  public void copy(JsonObject source, JsonObject target) {
+  public void copy(@Nonnull JsonObject source, @Nonnull JsonObject target) {
     JsonValue value = source.get(key);
     if (value != null) {
       target.put(key, value);
@@ -85,20 +86,23 @@ class ObjectTerminal implements PathElement {
   }
 
 
+  @Nonnull
   @Override
   public String getKey() {
     return key;
   }
 
 
+  @Nonnull
   @Override
   public JsonValue getValue(JsonArray target) {
     throw needObject();
   }
 
 
+  @Nonnull
   @Override
-  public JsonValue getValue(JsonObject target) {
+  public JsonValue getValue(@Nonnull JsonObject target) {
     JsonValue jv = target.get(key);
     if (jv == null) {
       throw new NoSuchValueException(path);
@@ -160,14 +164,16 @@ class ObjectTerminal implements PathElement {
   }
 
 
+  @Nonnull
   @Override
-  public ResultOfAdd testAdd(JsonArray target) {
+  public ResultOfAdd testAdd(@Nonnull JsonArray target) {
     return ResultOfAdd.FAIL;
   }
 
 
+  @Nonnull
   @Override
-  public ResultOfAdd testAdd(JsonObject target) {
+  public ResultOfAdd testAdd(@Nonnull JsonObject target) {
     return target.containsKey(key) ? ResultOfAdd.UPDATE : ResultOfAdd.CREATE;
   }
 

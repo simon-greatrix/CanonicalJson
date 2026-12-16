@@ -2,6 +2,8 @@ package com.pippsford.json.parser;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import jakarta.json.JsonArray;
 import jakarta.json.JsonObject;
 import jakarta.json.stream.JsonParserFactory;
@@ -11,6 +13,7 @@ import java.io.Reader;
 import java.nio.charset.Charset;
 import java.util.Collections;
 import java.util.Map;
+import java.util.Objects;
 import java.util.TreeMap;
 
 /**
@@ -31,7 +34,7 @@ public class ParserFactory implements JsonParserFactory {
    *
    * @param config Configuration - may be null or specify if a single root is required (which defaults to true).
    */
-  public ParserFactory(Map<String, ?> config) {
+  public ParserFactory(@Nullable Map<String, ?> config) {
     if (config != null && config.containsKey(REQUIRE_SINGLE_ROOT)) {
       singleRoot = Boolean.parseBoolean(String.valueOf(config.get(REQUIRE_SINGLE_ROOT)));
     }
@@ -39,7 +42,8 @@ public class ParserFactory implements JsonParserFactory {
 
 
   @Override
-  public CJParser createParser(Reader reader) {
+  @Nonnull
+  public CJParser createParser(@Nonnull Reader reader) {
     Parser parser = new Parser(reader);
     parser.setRequireSingleRoot(singleRoot);
     return parser;
@@ -47,30 +51,35 @@ public class ParserFactory implements JsonParserFactory {
 
 
   @Override
-  public CJParser createParser(InputStream in) {
+  @Nonnull
+  public CJParser createParser(@Nonnull InputStream in) {
     return createParser(in, UTF_8);
   }
 
 
   @Override
-  public CJParser createParser(InputStream in, Charset charset) {
-    return createParser(new InputStreamReader(in, charset));
+  @Nonnull
+  public CJParser createParser(@Nonnull InputStream in, @Nullable Charset charset) {
+    return createParser(new InputStreamReader(in, Objects.requireNonNullElse(charset, UTF_8)));
   }
 
 
   @Override
-  public CJParser createParser(JsonObject obj) {
+  @Nonnull
+  public CJParser createParser(@Nonnull JsonObject obj) {
     return new StructureParser(obj);
   }
 
 
   @Override
-  public CJParser createParser(JsonArray array) {
+  @Nonnull
+  public CJParser createParser(@Nonnull JsonArray array) {
     return new StructureParser(array);
   }
 
 
   @Override
+  @Nonnull
   public Map<String, ?> getConfigInUse() {
     TreeMap<String, Object> map = new TreeMap<>();
     map.put(REQUIRE_SINGLE_ROOT, singleRoot);

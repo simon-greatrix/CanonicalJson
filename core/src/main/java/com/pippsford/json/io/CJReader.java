@@ -5,6 +5,7 @@ import com.pippsford.json.CJObject;
 import com.pippsford.json.CJStructure;
 import com.pippsford.json.Canonical;
 import com.pippsford.json.parser.Parser;
+import jakarta.annotation.Nonnull;
 import jakarta.json.JsonConfig.KeyStrategy;
 import jakarta.json.JsonReader;
 import jakarta.json.JsonValue;
@@ -54,6 +55,7 @@ public class CJReader implements JsonReader {
 
 
   @Override
+  @Nonnull
   public CJStructure read() {
     JsonValue value = readValue();
     if (value instanceof CJStructure) {
@@ -64,6 +66,7 @@ public class CJReader implements JsonReader {
 
 
   @Override
+  @Nonnull
   public CJArray readArray() {
     JsonValue value = readValue();
     if (value instanceof CJArray) {
@@ -74,6 +77,7 @@ public class CJReader implements JsonReader {
 
 
   @Override
+  @Nonnull
   public CJObject readObject() {
     JsonValue value = readValue();
     if (value instanceof CJObject) {
@@ -84,6 +88,7 @@ public class CJReader implements JsonReader {
 
 
   @Override
+  @Nonnull
   public Canonical readValue() {
     if (isUsed) {
       throw new IllegalStateException("This JsonReader has already been used");

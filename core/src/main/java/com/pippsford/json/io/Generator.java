@@ -2,6 +2,8 @@ package com.pippsford.json.io;
 
 import com.pippsford.json.Canonical;
 import com.pippsford.json.primitive.CJNull;
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import jakarta.json.JsonValue;
 import jakarta.json.stream.JsonGenerator;
 import java.math.BigDecimal;
@@ -19,6 +21,7 @@ public interface Generator<GeneratorType extends Generator<GeneratorType>> exten
    *
    * @return this generator
    */
+  @Nonnull
   default GeneratorType end() {
     return writeEnd();
   }
@@ -31,7 +34,8 @@ public interface Generator<GeneratorType extends Generator<GeneratorType>> exten
    *
    * @return this generator
    */
-  default GeneratorType entry(String name, String value) {
+  @Nonnull
+  default GeneratorType entry(@Nonnull String name, @Nullable String value) {
     return write(name, value);
   }
 
@@ -43,7 +47,8 @@ public interface Generator<GeneratorType extends Generator<GeneratorType>> exten
    *
    * @return this generator
    */
-  default GeneratorType entry(String name, BigInteger value) {
+  @Nonnull
+  default GeneratorType entry(@Nonnull String name, @Nullable BigInteger value) {
     return write(name, value);
   }
 
@@ -55,7 +60,8 @@ public interface Generator<GeneratorType extends Generator<GeneratorType>> exten
    *
    * @return this generator
    */
-  default GeneratorType entry(String name, BigDecimal value) {
+  @Nonnull
+  default GeneratorType entry(@Nonnull String name, @Nullable BigDecimal value) {
     return write(name, value);
   }
 
@@ -67,7 +73,8 @@ public interface Generator<GeneratorType extends Generator<GeneratorType>> exten
    *
    * @return this generator
    */
-  default GeneratorType entry(String name, int value) {
+  @Nonnull
+  default GeneratorType entry(@Nonnull String name, int value) {
     return write(name, value);
   }
 
@@ -79,7 +86,8 @@ public interface Generator<GeneratorType extends Generator<GeneratorType>> exten
    *
    * @return this generator
    */
-  default GeneratorType entry(String name, long value) {
+  @Nonnull
+  default GeneratorType entry(@Nonnull String name, long value) {
     return write(name, value);
   }
 
@@ -91,7 +99,8 @@ public interface Generator<GeneratorType extends Generator<GeneratorType>> exten
    *
    * @return this generator
    */
-  default GeneratorType entry(String name, double value) {
+  @Nonnull
+  default GeneratorType entry(@Nonnull String name, double value) {
     return write(name, value);
   }
 
@@ -103,7 +112,8 @@ public interface Generator<GeneratorType extends Generator<GeneratorType>> exten
    *
    * @return this generator
    */
-  default GeneratorType entry(String name, boolean value) {
+  @Nonnull
+  default GeneratorType entry(@Nonnull String name, boolean value) {
     return write(name, value);
   }
 
@@ -115,7 +125,8 @@ public interface Generator<GeneratorType extends Generator<GeneratorType>> exten
    *
    * @return this generator
    */
-  default GeneratorType entry(String name, JsonValue value) {
+  @Nonnull
+  default GeneratorType entry(@Nonnull String name, @Nullable JsonValue value) {
     return write(name, value);
   }
 
@@ -128,7 +139,8 @@ public interface Generator<GeneratorType extends Generator<GeneratorType>> exten
    *
    * @return this generator
    */
-  default GeneratorType entry(String name, Canonical value) {
+  @Nonnull
+  default GeneratorType entry(@Nonnull String name, @Nullable Canonical value) {
     return write(name, value);
   }
 
@@ -140,7 +152,8 @@ public interface Generator<GeneratorType extends Generator<GeneratorType>> exten
    *
    * @return this generator
    */
-  default GeneratorType entryNull(String name) {
+  @Nonnull
+  default GeneratorType entryNull(@Nonnull String name) {
     return writeNull(name);
   }
 
@@ -152,7 +165,8 @@ public interface Generator<GeneratorType extends Generator<GeneratorType>> exten
    *
    * @return this generator
    */
-  default GeneratorType key(String name) {
+  @Nonnull
+  default GeneratorType key(@Nonnull String name) {
     return writeKey(name);
   }
 
@@ -164,7 +178,8 @@ public interface Generator<GeneratorType extends Generator<GeneratorType>> exten
    *
    * @return this generator
    */
-  default GeneratorType startArray(String name) {
+  @Nonnull
+  default GeneratorType startArray(@Nonnull String name) {
     return writeStartArray(name);
   }
 
@@ -174,6 +189,7 @@ public interface Generator<GeneratorType extends Generator<GeneratorType>> exten
    *
    * @return this generator
    */
+  @Nonnull
   default GeneratorType startArray() {
     return writeStartArray();
   }
@@ -186,7 +202,8 @@ public interface Generator<GeneratorType extends Generator<GeneratorType>> exten
    *
    * @return this generator
    */
-  default GeneratorType startObject(String name) {
+  @Nonnull
+  default GeneratorType startObject(@Nonnull String name) {
     return writeStartObject(name);
   }
 
@@ -196,6 +213,7 @@ public interface Generator<GeneratorType extends Generator<GeneratorType>> exten
    *
    * @return this generator
    */
+  @Nonnull
   default GeneratorType startObject() {
     return writeStartObject();
   }
@@ -207,7 +225,8 @@ public interface Generator<GeneratorType extends Generator<GeneratorType>> exten
    *
    * @return this generator
    */
-  default GeneratorType value(JsonValue value) {
+  @Nonnull
+  default GeneratorType value(@Nullable JsonValue value) {
     return write(value);
   }
 
@@ -218,7 +237,8 @@ public interface Generator<GeneratorType extends Generator<GeneratorType>> exten
    *
    * @return this generator
    */
-  default GeneratorType value(String value) {
+  @Nonnull
+  default GeneratorType value(@Nullable String value) {
     return write(value);
   }
 
@@ -229,7 +249,8 @@ public interface Generator<GeneratorType extends Generator<GeneratorType>> exten
    *
    * @return this generator
    */
-  default GeneratorType value(BigDecimal value) {
+  @Nonnull
+  default GeneratorType value(@Nullable BigDecimal value) {
     return write(value);
   }
 
@@ -240,7 +261,8 @@ public interface Generator<GeneratorType extends Generator<GeneratorType>> exten
    *
    * @return this generator
    */
-  default GeneratorType value(BigInteger value) {
+  @Nonnull
+  default GeneratorType value(@Nullable BigInteger value) {
     return write(value);
   }
 
@@ -251,6 +273,7 @@ public interface Generator<GeneratorType extends Generator<GeneratorType>> exten
    *
    * @return this generator
    */
+  @Nonnull
   default GeneratorType value(int value) {
     return write(value);
   }
@@ -262,6 +285,7 @@ public interface Generator<GeneratorType extends Generator<GeneratorType>> exten
    *
    * @return this generator
    */
+  @Nonnull
   default GeneratorType value(long value) {
     return write(value);
   }
@@ -273,6 +297,7 @@ public interface Generator<GeneratorType extends Generator<GeneratorType>> exten
    *
    * @return this generator
    */
+  @Nonnull
   default GeneratorType value(double value) {
     return write(value);
   }
@@ -284,6 +309,7 @@ public interface Generator<GeneratorType extends Generator<GeneratorType>> exten
    *
    * @return this generator
    */
+  @Nonnull
   default GeneratorType value(boolean value) {
     return write(value);
   }
@@ -295,7 +321,8 @@ public interface Generator<GeneratorType extends Generator<GeneratorType>> exten
    *
    * @return this generator
    */
-  default GeneratorType value(Canonical value) {
+  @Nonnull
+  default GeneratorType value(@Nullable Canonical value) {
     return write(value);
   }
 
@@ -305,13 +332,15 @@ public interface Generator<GeneratorType extends Generator<GeneratorType>> exten
    *
    * @return this generator
    */
+  @Nonnull
   default GeneratorType valueNull() {
     return writeNull();
   }
 
 
   @Override
-  default GeneratorType write(JsonValue value) {
+  @Nonnull
+  default GeneratorType write(@Nullable JsonValue value) {
     return write(Canonical.cast(value));
   }
 
@@ -323,89 +352,104 @@ public interface Generator<GeneratorType extends Generator<GeneratorType>> exten
    *
    * @return this generator
    */
-  GeneratorType write(Canonical value);
+  @Nonnull
+  GeneratorType write(@Nullable Canonical value);
 
 
   @Override
-  default GeneratorType write(String name, String value) {
+  @Nonnull
+  default GeneratorType write(@Nonnull String name, @Nullable String value) {
     return writeKey(name).write(Canonical.create(value));
   }
 
 
   @Override
-  default GeneratorType write(String name, BigInteger value) {
+  @Nonnull
+  default GeneratorType write(@Nonnull String name, @Nullable BigInteger value) {
     return writeKey(name).write(Canonical.create(value));
   }
 
 
   @Override
-  default GeneratorType write(String name, BigDecimal value) {
+  @Nonnull
+  default GeneratorType write(@Nonnull String name, @Nullable BigDecimal value) {
     return writeKey(name).write(Canonical.create(value));
   }
 
 
   @Override
-  default GeneratorType write(String name, int value) {
+  @Nonnull
+  default GeneratorType write(@Nonnull String name, int value) {
     return writeKey(name).write(Canonical.create(value));
   }
 
 
   @Override
-  default GeneratorType write(String name, long value) {
+  @Nonnull
+  default GeneratorType write(@Nonnull String name, long value) {
     return writeKey(name).write(Canonical.create(value));
   }
 
 
   @Override
-  default GeneratorType write(String name, double value) {
+  @Nonnull
+  default GeneratorType write(@Nonnull String name, double value) {
     return writeKey(name).write(Canonical.create(value));
   }
 
 
   @Override
-  default GeneratorType write(String name, boolean value) {
+  @Nonnull
+  default GeneratorType write(@Nonnull String name, boolean value) {
     return writeKey(name).write(Canonical.create(value));
   }
 
 
   @Override
-  default GeneratorType write(String value) {
+  @Nonnull
+  default GeneratorType write(@Nullable String value) {
     return write(Canonical.create(value));
   }
 
 
   @Override
-  default GeneratorType write(BigDecimal value) {
+  @Nonnull
+  default GeneratorType write(@Nullable BigDecimal value) {
     return write(Canonical.create(value));
   }
 
 
   @Override
-  default GeneratorType write(BigInteger value) {
+  @Nonnull
+  default GeneratorType write(@Nullable BigInteger value) {
     return write(Canonical.create(value));
   }
 
 
   @Override
+  @Nonnull
   default GeneratorType write(int value) {
     return write(Canonical.create(value));
   }
 
 
   @Override
+  @Nonnull
   default GeneratorType write(long value) {
     return write(Canonical.create(value));
   }
 
 
   @Override
+  @Nonnull
   default GeneratorType write(double value) {
     return write(Canonical.create(value));
   }
 
 
   @Override
-  default GeneratorType write(String name, JsonValue value) {
+  @Nonnull
+  default GeneratorType write(@Nonnull String name, @Nullable JsonValue value) {
     return writeKey(name).write(value);
   }
 
@@ -418,53 +462,63 @@ public interface Generator<GeneratorType extends Generator<GeneratorType>> exten
    *
    * @return this generator
    */
-  default GeneratorType write(String name, Canonical value) {
+  @Nonnull
+  default GeneratorType write(@Nonnull String name, @Nullable Canonical value) {
     return writeKey(name).write(value);
   }
 
 
+  @Nonnull
   @Override
   default GeneratorType write(boolean value) {
     return write(Canonical.create(value));
   }
 
 
+  @Nonnull
   @Override
   GeneratorType writeEnd();
 
 
+  @Nonnull
   @Override
-  GeneratorType writeKey(String name);
+  GeneratorType writeKey(@Nonnull String name);
 
 
+  @Nonnull
   @Override
-  default GeneratorType writeNull(String name) {
+  default GeneratorType writeNull(@Nonnull String name) {
     return writeKey(name).write(CJNull.NULL);
   }
 
 
+  @Nonnull
   @Override
   default GeneratorType writeNull() {
     return write(CJNull.NULL);
   }
 
 
+  @Nonnull
   @Override
   GeneratorType writeStartArray();
 
 
+  @Nonnull
   @Override
-  default GeneratorType writeStartArray(String name) {
+  default GeneratorType writeStartArray(@Nonnull String name) {
     return writeKey(name).writeStartArray();
   }
 
 
+  @Nonnull
   @Override
   GeneratorType writeStartObject();
 
 
+  @Nonnull
   @Override
-  default GeneratorType writeStartObject(String name) {
+  default GeneratorType writeStartObject(@Nonnull String name) {
     return writeKey(name).writeStartObject();
   }
 

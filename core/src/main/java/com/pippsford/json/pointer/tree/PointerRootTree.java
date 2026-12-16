@@ -42,13 +42,14 @@ public class PointerRootTree implements PointerTree {
 
 
   @Override
+  @Nonnull
   public List<JsonExtendedPointer> getPointers() {
     return Collections.singletonList(EmptyPointer.INSTANCE);
   }
 
 
   @Override
-  public boolean isParentOf(JsonExtendedPointer pointer) {
+  public boolean isParentOf(@Nonnull JsonExtendedPointer pointer) {
     return true;
   }
 

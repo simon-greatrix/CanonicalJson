@@ -2,6 +2,8 @@ package com.pippsford.json.builder;
 
 import com.pippsford.json.CJArray;
 import com.pippsford.json.FormattedJson;
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import jakarta.json.JsonArrayBuilder;
 import jakarta.json.JsonObjectBuilder;
 import jakarta.json.JsonValue;
@@ -26,34 +28,39 @@ public class ArrayBuilder implements JsonArrayBuilder, FormattedJson {
 
 
   @Override
-  public ArrayBuilder add(JsonValue value) {
+  @Nonnull
+  public ArrayBuilder add(@Nullable JsonValue value) {
     array.add(value);
     return this;
   }
 
 
   @Override
-  public ArrayBuilder add(String value) {
+  @Nonnull
+  public ArrayBuilder add(@Nullable String value) {
     array.add(value);
     return this;
   }
 
 
   @Override
-  public ArrayBuilder add(BigDecimal value) {
+  @Nonnull
+  public ArrayBuilder add(@Nullable BigDecimal value) {
     array.add(value);
     return this;
   }
 
 
   @Override
-  public ArrayBuilder add(BigInteger value) {
+  @Nonnull
+  public ArrayBuilder add(@Nullable BigInteger value) {
     array.add(value);
     return this;
   }
 
 
   @Override
+  @Nonnull
   public ArrayBuilder add(int value) {
     array.add(value);
     return this;
@@ -61,6 +68,7 @@ public class ArrayBuilder implements JsonArrayBuilder, FormattedJson {
 
 
   @Override
+  @Nonnull
   public ArrayBuilder add(long value) {
     array.add(value);
     return this;
@@ -68,6 +76,7 @@ public class ArrayBuilder implements JsonArrayBuilder, FormattedJson {
 
 
   @Override
+  @Nonnull
   public ArrayBuilder add(double value) {
     array.add(value);
     return this;
@@ -75,6 +84,7 @@ public class ArrayBuilder implements JsonArrayBuilder, FormattedJson {
 
 
   @Override
+  @Nonnull
   public ArrayBuilder add(boolean value) {
     array.add(value);
     return this;
@@ -82,48 +92,55 @@ public class ArrayBuilder implements JsonArrayBuilder, FormattedJson {
 
 
   @Override
-  public ArrayBuilder add(JsonObjectBuilder builder) {
+  @Nonnull
+  public ArrayBuilder add(@Nonnull JsonObjectBuilder builder) {
     array.add(builder.build());
     return this;
   }
 
 
   @Override
-  public ArrayBuilder add(JsonArrayBuilder builder) {
+  @Nonnull
+  public ArrayBuilder add(@Nonnull JsonArrayBuilder builder) {
     array.add(builder.build());
     return this;
   }
 
 
   @Override
-  public ArrayBuilder add(int index, JsonValue value) {
+  @Nonnull
+  public ArrayBuilder add(int index, @Nullable JsonValue value) {
     array.add(index, value);
     return this;
   }
 
 
   @Override
-  public ArrayBuilder add(int index, String value) {
+  @Nonnull
+  public ArrayBuilder add(int index, @Nullable String value) {
     array.add(index, value);
     return this;
   }
 
 
   @Override
-  public ArrayBuilder add(int index, BigDecimal value) {
+  @Nonnull
+  public ArrayBuilder add(int index, @Nullable BigDecimal value) {
     array.add(index, value);
     return this;
   }
 
 
   @Override
-  public ArrayBuilder add(int index, BigInteger value) {
+  @Nonnull
+  public ArrayBuilder add(int index, @Nullable BigInteger value) {
     array.add(index, value);
     return this;
   }
 
 
   @Override
+  @Nonnull
   public ArrayBuilder add(int index, int value) {
     array.add(index, value);
     return this;
@@ -131,6 +148,7 @@ public class ArrayBuilder implements JsonArrayBuilder, FormattedJson {
 
 
   @Override
+  @Nonnull
   public ArrayBuilder add(int index, long value) {
     array.add(index, value);
     return this;
@@ -138,6 +156,7 @@ public class ArrayBuilder implements JsonArrayBuilder, FormattedJson {
 
 
   @Override
+  @Nonnull
   public ArrayBuilder add(int index, double value) {
     array.add(index, value);
     return this;
@@ -145,6 +164,7 @@ public class ArrayBuilder implements JsonArrayBuilder, FormattedJson {
 
 
   @Override
+  @Nonnull
   public ArrayBuilder add(int index, boolean value) {
     array.add(index, value);
     return this;
@@ -152,27 +172,31 @@ public class ArrayBuilder implements JsonArrayBuilder, FormattedJson {
 
 
   @Override
-  public ArrayBuilder add(int index, JsonObjectBuilder builder) {
+  @Nonnull
+  public ArrayBuilder add(int index, @Nonnull JsonObjectBuilder builder) {
     array.add(index, builder.build());
     return this;
   }
 
 
   @Override
-  public ArrayBuilder add(int index, JsonArrayBuilder builder) {
+  @Nonnull
+  public ArrayBuilder add(int index, @Nonnull JsonArrayBuilder builder) {
     array.add(index, builder.build());
     return this;
   }
 
 
   @Override
-  public ArrayBuilder addAll(JsonArrayBuilder builder) {
+  @Nonnull
+  public ArrayBuilder addAll(@Nonnull JsonArrayBuilder builder) {
     array.addAll(builder.build());
     return this;
   }
 
 
   @Override
+  @Nonnull
   public ArrayBuilder addNull() {
     array.addNull();
     return this;
@@ -180,6 +204,7 @@ public class ArrayBuilder implements JsonArrayBuilder, FormattedJson {
 
 
   @Override
+  @Nonnull
   public ArrayBuilder addNull(int index) {
     array.addNull(index);
     return this;
@@ -187,12 +212,14 @@ public class ArrayBuilder implements JsonArrayBuilder, FormattedJson {
 
 
   @Override
+  @Nonnull
   public CJArray build() {
     return array;
   }
 
 
   @Override
+  @Nonnull
   public ArrayBuilder remove(int index) {
     array.remove(index);
     return this;
@@ -200,34 +227,39 @@ public class ArrayBuilder implements JsonArrayBuilder, FormattedJson {
 
 
   @Override
-  public ArrayBuilder set(int index, JsonValue value) {
+  @Nonnull
+  public ArrayBuilder set(int index, @Nullable JsonValue value) {
     array.set(index, value);
     return this;
   }
 
 
   @Override
-  public ArrayBuilder set(int index, String value) {
+  @Nonnull
+  public ArrayBuilder set(int index, @Nullable String value) {
     array.set(index, value);
     return this;
   }
 
 
   @Override
-  public ArrayBuilder set(int index, BigDecimal value) {
+  @Nonnull
+  public ArrayBuilder set(int index, @Nullable BigDecimal value) {
     array.set(index, value);
     return this;
   }
 
 
   @Override
-  public ArrayBuilder set(int index, BigInteger value) {
+  @Nonnull
+  public ArrayBuilder set(int index, @Nullable BigInteger value) {
     array.set(index, value);
     return this;
   }
 
 
   @Override
+  @Nonnull
   public ArrayBuilder set(int index, int value) {
     array.set(index, value);
     return this;
@@ -235,6 +267,7 @@ public class ArrayBuilder implements JsonArrayBuilder, FormattedJson {
 
 
   @Override
+  @Nonnull
   public ArrayBuilder set(int index, long value) {
     array.set(index, value);
     return this;
@@ -242,6 +275,7 @@ public class ArrayBuilder implements JsonArrayBuilder, FormattedJson {
 
 
   @Override
+  @Nonnull
   public ArrayBuilder set(int index, double value) {
     array.set(index, value);
     return this;
@@ -249,6 +283,7 @@ public class ArrayBuilder implements JsonArrayBuilder, FormattedJson {
 
 
   @Override
+  @Nonnull
   public ArrayBuilder set(int index, boolean value) {
     array.set(index, value);
     return this;
@@ -256,32 +291,37 @@ public class ArrayBuilder implements JsonArrayBuilder, FormattedJson {
 
 
   @Override
-  public ArrayBuilder set(int index, JsonObjectBuilder builder) {
+  @Nonnull
+  public ArrayBuilder set(int index, @Nonnull JsonObjectBuilder builder) {
     array.set(index, builder.build());
     return this;
   }
 
 
   @Override
-  public ArrayBuilder set(int index, JsonArrayBuilder builder) {
+  @Nonnull
+  public ArrayBuilder set(int index, @Nonnull JsonArrayBuilder builder) {
     array.set(index, builder.build());
     return this;
   }
 
 
   @Override
+  @Nonnull
   public ArrayBuilder setNull(int index) {
     array.setNull(index);
     return this;
   }
 
 
+  @Nonnull
   @Override
   public String toCanonicalString() {
     return array.toCanonicalString();
   }
 
 
+  @Nonnull
   @Override
   public String toPrettyString() {
     return array.toPrettyString();

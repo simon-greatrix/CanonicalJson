@@ -1,5 +1,7 @@
 package com.pippsford.json.pointer;
 
+import jakarta.annotation.Nonnull;
+
 /**
  * Factory for creating pointers.
  *
@@ -14,7 +16,8 @@ public class PointerFactory {
    *
    * @return the pointer
    */
-  public static JsonExtendedPointer create(String path) {
+  @Nonnull
+  public static JsonExtendedPointer create(@Nonnull String path) {
     if (path.isEmpty()) {
       return EmptyPointer.INSTANCE;
     }

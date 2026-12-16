@@ -2,6 +2,8 @@ package com.pippsford.json.io;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import jakarta.json.JsonException;
 import jakarta.json.stream.JsonGenerator;
 import jakarta.json.stream.JsonGeneratorFactory;
@@ -96,7 +98,8 @@ public class GeneratorFactory implements JsonGeneratorFactory {
    *
    * @return the generator
    */
-  public Generator<?> createGenerator(Appendable appendable) {
+  @Nonnull
+  public Generator<?> createGenerator(@Nonnull Appendable appendable) {
     if (trustKeyOrder) {
       return new TrustedGenerator(createFormatter(appendable));
     }
@@ -105,14 +108,16 @@ public class GeneratorFactory implements JsonGeneratorFactory {
 
 
   @Override
-  public Generator<?> createGenerator(OutputStream out) {
+  @Nonnull
+  public Generator<?> createGenerator(@Nonnull OutputStream out) {
     return createGenerator((Appendable) new OutputStreamWriter(out, UTF_8));
   }
 
 
   @Override
-  public Generator<?> createGenerator(OutputStream out, Charset charset) {
-    if (!UTF_8.equals(charset)) {
+  @Nonnull
+  public Generator<?> createGenerator(@Nonnull OutputStream out, @Nullable Charset charset) {
+    if (charset != null && !UTF_8.equals(charset)) {
       throw new JsonException("Canonical JSON must be in UTF-8");
     }
     return createGenerator(out);
@@ -120,12 +125,14 @@ public class GeneratorFactory implements JsonGeneratorFactory {
 
 
   @Override
-  public Generator<?> createGenerator(Writer writer) {
+  @Nonnull
+  public Generator<?> createGenerator(@Nonnull Writer writer) {
     return createGenerator((Appendable) writer);
   }
 
 
   @Override
+  @Nonnull
   public Map<String, ?> getConfigInUse() {
     if (prettyPrinting) {
       return Map.of(TRUST_KEY_ORDER, trustKeyOrder, JsonGenerator.PRETTY_PRINTING, true, SMALL_STRUCTURE_LIMIT, smallStructureLimit);

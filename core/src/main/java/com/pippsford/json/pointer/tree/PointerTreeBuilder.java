@@ -2,6 +2,7 @@ package com.pippsford.json.pointer.tree;
 
 import com.pippsford.json.pointer.JsonExtendedPointer;
 import com.pippsford.json.pointer.PointerFactory;
+import jakarta.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -34,7 +35,8 @@ public class PointerTreeBuilder {
    *
    * @return this
    */
-  public PointerTreeBuilder add(String path) {
+  @Nonnull
+  public PointerTreeBuilder add(@Nonnull String path) {
     return add(PointerFactory.create(path));
   }
 
@@ -46,7 +48,8 @@ public class PointerTreeBuilder {
    *
    * @return this
    */
-  public PointerTreeBuilder add(JsonExtendedPointer newPointer) {
+  @Nonnull
+  public PointerTreeBuilder add(@Nonnull JsonExtendedPointer newPointer) {
     if (newPointer.getPath().isEmpty()) {
       // the new pointer is the root
       pointers.clear();
@@ -77,6 +80,7 @@ public class PointerTreeBuilder {
    *
    * @return the tree
    */
+  @Nonnull
   public PointerTree build() {
     if (seenRoot) {
       return PointerRootTree.INSTANCE;

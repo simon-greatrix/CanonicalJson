@@ -1,11 +1,10 @@
 package com.pippsford.json.primitive;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 
+import jakarta.json.JsonValue.ValueType;
 import java.io.IOException;
 import java.io.StringWriter;
-
 import org.junit.jupiter.api.Test;
 
 /**
@@ -13,7 +12,7 @@ import org.junit.jupiter.api.Test;
  */
 public class CJJsonTest {
 
-  final CJJson pJson = new CJJson("wibble");
+  final CJJson pJson = new CJJson("wibble", ValueType.FALSE);
 
 
   @Test
@@ -24,7 +23,7 @@ public class CJJsonTest {
 
   @Test
   public void getValueType() {
-    assertNull(pJson.getValueType());
+    assertEquals(ValueType.FALSE, pJson.getValueType());
   }
 
 

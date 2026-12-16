@@ -3,6 +3,7 @@ package com.pippsford.json.io;
 import com.pippsford.json.exception.JsonIOException;
 import com.pippsford.json.primitive.CJBase;
 import com.pippsford.json.primitive.CJString;
+import jakarta.annotation.Nonnull;
 import java.io.Closeable;
 import java.io.Flushable;
 import java.io.IOException;
@@ -53,7 +54,7 @@ public class NoOpFormatter implements Formatter {
 
 
   @Override
-  public void write(CJBase value) {
+  public void write(@Nonnull CJBase value) {
     try {
       value.writeTo(appendable);
     } catch (IOException exception) {
@@ -96,7 +97,7 @@ public class NoOpFormatter implements Formatter {
 
 
   @Override
-  public void writeKey(String key) {
+  public void writeKey(@Nonnull String key) {
     try {
       CJString.format(appendable, key);
     } catch (IOException exception) {

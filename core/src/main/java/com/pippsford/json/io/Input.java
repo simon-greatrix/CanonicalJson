@@ -1,5 +1,6 @@
 package com.pippsford.json.io;
 
+import jakarta.annotation.Nonnull;
 import jakarta.json.stream.JsonLocation;
 import jakarta.json.stream.JsonParsingException;
 import java.io.IOException;
@@ -50,6 +51,7 @@ public class Input {
    *
    * @return the location
    */
+  @Nonnull
   public JsonLocation getLocation() {
     return new Location(location);
   }

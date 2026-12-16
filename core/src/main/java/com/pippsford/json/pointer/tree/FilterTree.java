@@ -1,6 +1,7 @@
 package com.pippsford.json.pointer.tree;
 
 import com.pippsford.json.pointer.PathElement;
+import jakarta.annotation.Nonnull;
 import jakarta.json.JsonArray;
 import jakarta.json.JsonObject;
 import jakarta.json.JsonValue;
@@ -38,7 +39,7 @@ class FilterTree implements Filter {
   private final Map<String, Filter> descendants = new HashMap<>();
 
 
-  public void add(PathElement element) {
+  public void add(@Nonnull PathElement element) {
     String key = element.getKey();
     PathElement child = element.getChild();
     if (child == null) {
@@ -57,7 +58,7 @@ class FilterTree implements Filter {
   }
 
 
-  public boolean containsAll(JsonObject object) {
+  public boolean containsAll(@Nonnull JsonObject object) {
     for (Entry<String, JsonValue> e : object.entrySet()) {
       Filter filter = descendants.get(e.getKey());
       if (!descend(filter, e.getValue())) {
@@ -71,7 +72,7 @@ class FilterTree implements Filter {
   }
 
 
-  public boolean containsAll(JsonArray array) {
+  public boolean containsAll(@Nonnull JsonArray array) {
     Filter wildcard = descendants.getOrDefault("-", FilterDeny.DENY);
     int index = -1;
     for (JsonValue v : array) {

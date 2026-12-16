@@ -42,7 +42,7 @@ public class PatchBuilder implements JsonPatchBuilder, Iterable<PatchOperation> 
    *
    * @param operations the JSON representation of the patch operations
    */
-  public PatchBuilder(JsonArray operations) {
+  public PatchBuilder(@Nullable JsonArray operations) {
     operationList.addAll(PatchOperation.convert(operations));
   }
 
@@ -107,7 +107,7 @@ public class PatchBuilder implements JsonPatchBuilder, Iterable<PatchOperation> 
    *
    * @return the builder
    */
-  public PatchBuilder digest(String path, JsonValue value) {
+  public PatchBuilder digest(@Nonnull String path, @Nullable JsonValue value) {
     return digest(path, Test.DEFAULT_DIGEST, value);
   }
 
@@ -134,6 +134,7 @@ public class PatchBuilder implements JsonPatchBuilder, Iterable<PatchOperation> 
    *
    * @return the operation
    */
+  @Nonnull
   public PatchOperation getOperation(int index) {
     return operationList.get(index);
   }
@@ -147,6 +148,7 @@ public class PatchBuilder implements JsonPatchBuilder, Iterable<PatchOperation> 
 
 
   @Override
+  @Nonnull
   public PatchBuilder move(String path, String from) {
     operationList.add(new Move(path, from));
     return this;
@@ -154,6 +156,7 @@ public class PatchBuilder implements JsonPatchBuilder, Iterable<PatchOperation> 
 
 
   @Override
+  @Nonnull
   public PatchBuilder remove(String path) {
     operationList.add(new Remove(path));
     return this;
@@ -171,6 +174,7 @@ public class PatchBuilder implements JsonPatchBuilder, Iterable<PatchOperation> 
 
 
   @Override
+  @Nonnull
   public PatchBuilder replace(String path, JsonValue value) {
     operationList.add(new Replace(path, value));
     return this;
@@ -178,6 +182,7 @@ public class PatchBuilder implements JsonPatchBuilder, Iterable<PatchOperation> 
 
 
   @Override
+  @Nonnull
   public PatchBuilder replace(String path, String value) {
     operationList.add(new Replace(path, CJString.create(value)));
     return this;
@@ -185,6 +190,7 @@ public class PatchBuilder implements JsonPatchBuilder, Iterable<PatchOperation> 
 
 
   @Override
+  @Nonnull
   public PatchBuilder replace(String path, int value) {
     operationList.add(new Replace(path, CJNumber.create(value)));
     return this;
@@ -192,6 +198,7 @@ public class PatchBuilder implements JsonPatchBuilder, Iterable<PatchOperation> 
 
 
   @Override
+  @Nonnull
   public PatchBuilder replace(String path, boolean value) {
     operationList.add(new Replace(path, value ? CJTrue.TRUE : CJFalse.FALSE));
     return this;
@@ -204,7 +211,7 @@ public class PatchBuilder implements JsonPatchBuilder, Iterable<PatchOperation> 
    * @param index     the index
    * @param operation the operation
    */
-  public void setOperation(int index, PatchOperation operation) {
+  public void setOperation(int index, @Nonnull PatchOperation operation) {
     operationList.set(index, operation);
   }
 
@@ -220,6 +227,7 @@ public class PatchBuilder implements JsonPatchBuilder, Iterable<PatchOperation> 
 
 
   @Override
+  @Nonnull
   public PatchBuilder test(@Nonnull String path, @Nonnull JsonValue value) {
     operationList.add(Test.testValue(PointerFactory.create(path), value));
     return this;
@@ -227,6 +235,7 @@ public class PatchBuilder implements JsonPatchBuilder, Iterable<PatchOperation> 
 
 
   @Override
+  @Nonnull
   public PatchBuilder test(@Nonnull String path, @Nullable String value) {
     if (value == null) {
       return test(path, CJNull.NULL);
@@ -238,6 +247,7 @@ public class PatchBuilder implements JsonPatchBuilder, Iterable<PatchOperation> 
 
 
   @Override
+  @Nonnull
   public PatchBuilder test(@Nonnull String path, int value) {
     operationList.add(Test.testValue(PointerFactory.create(path), CJNumber.create(value)));
     return this;
@@ -245,6 +255,7 @@ public class PatchBuilder implements JsonPatchBuilder, Iterable<PatchOperation> 
 
 
   @Override
+  @Nonnull
   public PatchBuilder test(@Nonnull String path, boolean value) {
     operationList.add(Test.testValue(PointerFactory.create(path), value ? CJTrue.TRUE : CJFalse.FALSE));
     return this;

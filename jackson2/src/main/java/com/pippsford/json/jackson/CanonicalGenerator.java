@@ -612,29 +612,28 @@ public class CanonicalGenerator extends JsonGenerator {
 
       // For PROPERTY-style type serializers, type properties (e.g. @class) may have already been
       // written into the container before this method is called. Merge them with the raw content.
-      String json;
+      CJJson raw;
       if (current instanceof ObjectContainer && object.getValueType() == ValueType.OBJECT) {
         CJObject existing = ((ObjectContainer) current).object;
         CJObject merged = new CJObject();
         merged.putAll(existing);
         merged.putAll((CJObject) object);
-        json = Canonical.toCanonicalString(merged);
+        raw = new CJJson(merged);
       } else {
-        json = Canonical.toCanonicalString(object);
+        raw = new CJJson(object);
       }
 
-      Canonical raw = new CJJson(json);
       if (!stack.isEmpty()) {
         // have to replace the link to the new container in the parent with the raw JSON
         Container parent = stack.peek();
         parent.set(writeContext.getParent(), raw);
       }
-      stack.push(new RawContainer(json));
+      stack.push(new RawContainer(raw.getValue()));
       return;
     }
 
     // Not a container, so no markers to handle
-    writeCanonical(new CJJson(Canonical.toCanonicalString(object)));
+    writeCanonical(new CJJson(Canonical.toCanonicalString(object), object.getValueType()));
   }
 
 
@@ -646,7 +645,7 @@ public class CanonicalGenerator extends JsonGenerator {
    * @throws IOException if the write fails
    */
   public void writeRawCanonicalValue(Canonical object) throws IOException {
-    writeCanonical(new CJJson(Canonical.toCanonicalString(object)));
+    writeCanonical(new CJJson(Canonical.toCanonicalString(object), object.getValueType()));
   }
 
 

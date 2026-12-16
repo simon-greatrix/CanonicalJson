@@ -1,6 +1,7 @@
 package com.pippsford.json.io;
 
 import com.pippsford.json.primitive.CJBase;
+import jakarta.annotation.Nonnull;
 
 /**
  * Formatter for JSON.
@@ -20,7 +21,7 @@ public interface Formatter {
    *
    * @param value the value to write
    */
-  void write(CJBase value);
+  void write(@Nonnull CJBase value);
 
   /** Write the end-of-array marker. */
   void writeArrayEnd();
@@ -39,7 +40,7 @@ public interface Formatter {
    *
    * @param key the key
    */
-  void writeKey(String key);
+  void writeKey(@Nonnull String key);
 
   /** Write the end-of-object marker. */
   void writeObjectEnd();

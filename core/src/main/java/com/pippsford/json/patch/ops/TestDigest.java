@@ -44,8 +44,9 @@ class TestDigest extends Test {
   }
 
 
+  @Nonnull
   @Override
-  public <T extends JsonStructure> T apply(T target) {
+  public <T extends JsonStructure> T apply(@Nonnull T target) {
     JsonValue jsonValue = pointer.getValue(target);
     byte[] actual = digest(algorithm, jsonValue);
     if (!MessageDigest.isEqual(expected, actual)) {

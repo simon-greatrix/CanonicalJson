@@ -1,6 +1,7 @@
 package com.pippsford.json.merge;
 
 import com.pippsford.json.CJObject;
+import jakarta.annotation.Nonnull;
 import jakarta.json.JsonObject;
 import jakarta.json.JsonValue;
 import jakarta.json.JsonValue.ValueType;
@@ -22,7 +23,8 @@ public class MergeDiff {
    *
    * @return the patch
    */
-  public static Merge create(JsonValue input, JsonValue output) {
+  @Nonnull
+  public static Merge create(@Nonnull JsonValue input, @Nonnull JsonValue output) {
     if (input.getValueType() != ValueType.OBJECT || output.getValueType() != ValueType.OBJECT) {
       return new Merge(output);
     }

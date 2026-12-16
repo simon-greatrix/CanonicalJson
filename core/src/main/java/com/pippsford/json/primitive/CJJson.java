@@ -1,5 +1,8 @@
 package com.pippsford.json.primitive;
 
+import com.pippsford.json.Canonical;
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import java.io.IOException;
 
 /**
@@ -12,26 +15,42 @@ public class CJJson extends CJBase {
   /** The serialized json. */
   private final String json;
 
+  /** The value type represented by this JSON fragment. */
+  private final ValueType valueType;
 
   /**
    * New instance.
    *
-   * @param json the JSON which must be in canonical form.
+   * @param canonical the JSON
    */
-  public CJJson(String json) {
+  public CJJson(@Nullable Canonical canonical) {
+    json = Canonical.toCanonicalString(canonical);
+    valueType = canonical != null ? canonical.getValueType() : ValueType.NULL;
+  }
+
+  /**
+   * New instance.
+   *
+   * @param json      the JSON which must be in canonical form.
+   * @param valueType the type of this JSON
+   */
+  public CJJson(@Nonnull String json, @Nonnull ValueType valueType) {
     this.json = json;
+    this.valueType = valueType;
   }
 
 
   @Override
-  public Object getValue() {
+  @Nonnull
+  public String getValue() {
     return json;
   }
 
 
   @Override
+  @Nonnull
   public ValueType getValueType() {
-    return null;
+    return valueType;
   }
 
 
@@ -42,7 +61,7 @@ public class CJJson extends CJBase {
 
 
   @Override
-  public void writeTo(Appendable writer) throws IOException {
+  public void writeTo(@Nonnull Appendable writer) throws IOException {
     writer.append(json);
   }
 

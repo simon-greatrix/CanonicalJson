@@ -2,6 +2,7 @@ package com.pippsford.json.io;
 
 import com.pippsford.json.Canonical;
 import com.pippsford.json.exception.RecursiveValueException;
+import jakarta.annotation.Nullable;
 
 /** The current JSON generation context. */
 public abstract class GeneratorContext {
@@ -28,6 +29,7 @@ public abstract class GeneratorContext {
    *
    * @return the parent context (null for the root)
    */
+  @Nullable
   public GeneratorContext getParent() {
     return parent;
   }

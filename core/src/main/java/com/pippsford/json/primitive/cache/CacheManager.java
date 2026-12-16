@@ -7,6 +7,7 @@ import static com.pippsford.json.primitive.cache.CacheType.VALUES;
 
 import com.pippsford.json.primitive.CJString;
 import com.pippsford.json.primitive.numbers.CJNumber;
+import jakarta.annotation.Nonnull;
 import java.lang.System.Logger;
 import java.lang.System.Logger.Level;
 import java.lang.reflect.Constructor;
@@ -37,7 +38,7 @@ public class CacheManager {
     );
 
     if (maxSize <= 0) {
-      return new NoCache<>();
+      return NoCache.newInstance();
     }
 
     ICacheFactory factory = new SimpleLruCacheFactory();
@@ -51,8 +52,10 @@ public class CacheManager {
       Logger logger = System.getLogger(CacheManager.class.getName());
       logger.log(Level.ERROR, "Cannot create a cache factory from " + cacheFactory, e);
     }
+
+    // A user supplied cache factory might return null.
     ICache<K, V> cache = factory.create(name, maxSize);
-    return (cache != null) ? cache : new NoCache<>();
+    return Objects.requireNonNullElseGet(cache,  NoCache::newInstance);
   }
 
 
@@ -61,6 +64,7 @@ public class CacheManager {
    *
    * @return the cache
    */
+  @Nonnull
   public static ICache<String, String> keyCache() {
     return myKeyCache;
   }
@@ -71,6 +75,7 @@ public class CacheManager {
    *
    * @return the cache.
    */
+  @Nonnull
   public static ICache<String, CJNumber> numberCache() {
     return myNumberCache;
   }
@@ -81,8 +86,8 @@ public class CacheManager {
    *
    * @param newCache the new cache (or null for no caching)
    */
-  public static void setKeyCache(ICache<String, String> newCache) {
-    myKeyCache = Objects.requireNonNullElseGet(newCache, NoCache::new);
+  public static void setKeyCache(@Nonnull ICache<String, String> newCache) {
+    myKeyCache = Objects.requireNonNullElseGet(newCache, NoCache::newInstance);
   }
 
 
@@ -91,8 +96,8 @@ public class CacheManager {
    *
    * @param newNumberCache the new cache (or null for no caching)
    */
-  public static void setNumberCache(ICache<String, CJNumber> newNumberCache) {
-    myNumberCache = Objects.requireNonNullElseGet(newNumberCache, NoCache::new);
+  public static void setNumberCache(@Nonnull ICache<String, CJNumber> newNumberCache) {
+    myNumberCache = Objects.requireNonNullElseGet(newNumberCache, NoCache::newInstance);
   }
 
 
@@ -101,8 +106,8 @@ public class CacheManager {
    *
    * @param newCache the new cache (or null for no caching)
    */
-  public static void setStringCache(ICache<String, CJString> newCache) {
-    myStringCache = Objects.requireNonNullElseGet(newCache, NoCache::new);
+  public static void setStringCache(@Nonnull ICache<String, CJString> newCache) {
+    myStringCache = Objects.requireNonNullElseGet(newCache, NoCache::newInstance);
   }
 
 
@@ -111,8 +116,8 @@ public class CacheManager {
    *
    * @param newCache the new cache (or null for no caching)
    */
-  public static void setValueCache(ICache<Number, CJNumber> newCache) {
-    myValueCache = Objects.requireNonNullElseGet(newCache, NoCache::new);
+  public static void setValueCache(@Nonnull ICache<Number, CJNumber> newCache) {
+    myValueCache = Objects.requireNonNullElseGet(newCache, NoCache::newInstance);
   }
 
 
@@ -121,6 +126,7 @@ public class CacheManager {
    *
    * @return the cache.
    */
+  @Nonnull
   public static ICache<String, CJString> stringCache() {
     return myStringCache;
   }
@@ -132,6 +138,7 @@ public class CacheManager {
    *
    * @return the cache.
    */
+  @Nonnull
   public static ICache<Number, CJNumber> valueCache() {
     return myValueCache;
   }

@@ -1,17 +1,14 @@
 package com.pippsford.json.exception;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-
-import java.util.EnumSet;
-
-import jakarta.json.JsonValue.ValueType;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 
 import com.pippsford.json.CJArray;
 import com.pippsford.json.CJObject;
+import jakarta.json.JsonValue.ValueType;
+import java.util.EnumSet;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 public class MissingItemExceptionTest {
 
@@ -37,11 +34,10 @@ public class MissingItemExceptionTest {
 
   @Test
   public void testArray() {
-    MissingItemException e = assertThrows(MissingItemException.class, () -> array.getString(-5));
+    BadIndexException e = assertThrows(BadIndexException.class, () -> array.getString(-5));
 
     assertEquals(-5, e.getIndex());
-    assertNull(e.getKey());
-    assertEquals(EnumSet.of(ValueType.STRING), e.getExpected());
+    assertEquals(array.size() - 1, e.getMax());
   }
 
 

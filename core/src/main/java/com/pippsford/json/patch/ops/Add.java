@@ -3,6 +3,7 @@ package com.pippsford.json.patch.ops;
 import com.pippsford.json.CJObject;
 import com.pippsford.json.builder.ObjectBuilder;
 import com.pippsford.json.patch.PatchOperation;
+import jakarta.annotation.Nonnull;
 import jakarta.json.JsonPatch.Operation;
 import jakarta.json.JsonStructure;
 import jakarta.json.JsonValue;
@@ -24,7 +25,7 @@ public class Add extends PatchOperation {
    * @param value the value to add
    */
   public Add(
-      String path,
+      @Nonnull String path,
       JsonValue value
   ) {
     super(path);
@@ -37,14 +38,15 @@ public class Add extends PatchOperation {
    *
    * @param object the definition
    */
-  public Add(CJObject object) {
+  public Add(@Nonnull CJObject object) {
     super(object);
     value = object.getJsonValue("value");
   }
 
 
+  @Nonnull
   @Override
-  public <T extends JsonStructure> T apply(T target) {
+  public <T extends JsonStructure> T apply(@Nonnull T target) {
     return pointer.add(target, value);
   }
 
@@ -65,6 +67,7 @@ public class Add extends PatchOperation {
   }
 
 
+  @Nonnull
   @Override
   public Operation getOperation() {
     return Operation.ADD;
@@ -89,6 +92,7 @@ public class Add extends PatchOperation {
   }
 
 
+  @Nonnull
   @Override
   public CJObject toJsonObject() {
     return new ObjectBuilder()

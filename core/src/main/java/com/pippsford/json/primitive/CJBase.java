@@ -1,6 +1,8 @@
 package com.pippsford.json.primitive;
 
 import com.pippsford.json.Canonical;
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import java.util.Objects;
 
 /**
@@ -21,6 +23,7 @@ public abstract class CJBase implements Canonical {
    *
    * @return this
    */
+  @Nonnull
   @Override
   public Canonical copy() {
     return this;
@@ -49,7 +52,7 @@ public abstract class CJBase implements Canonical {
    * @return the value
    */
   @Override
-  public <T> T getValue(Class<T> reqType, T defaultValue) {
+  public <T> T getValue(@Nonnull Class<T> reqType, @Nullable T defaultValue) {
     Object value = getValue();
     if (reqType.isInstance(value)) {
       return reqType.cast(value);
@@ -67,14 +70,14 @@ public abstract class CJBase implements Canonical {
    * @return the value
    */
   @Override
-  public <T> T getValueSafe(Class<T> reqType) {
+  public <T> T getValueSafe(@Nonnull Class<T> reqType) {
     return reqType.cast(getValue());
   }
 
 
   @Override
   public int hashCode() {
-    return getValue().hashCode();
+    return Objects.hashCode(getValue());
   }
 
 }

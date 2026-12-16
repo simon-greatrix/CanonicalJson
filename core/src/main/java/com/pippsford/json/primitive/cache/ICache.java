@@ -19,6 +19,6 @@ public interface ICache<K, V> {
    * @return the value
    */
   @Nonnull
-  V get(K key, Function<K, V> creator);
+  V get(@Nonnull K key, @Nonnull Function<K, V> creator);
 
 }

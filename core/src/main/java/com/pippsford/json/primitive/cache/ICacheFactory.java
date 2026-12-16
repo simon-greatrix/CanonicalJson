@@ -1,5 +1,7 @@
 package com.pippsford.json.primitive.cache;
 
+import jakarta.annotation.Nonnull;
+
 /**
  * Interface cache factories should implement.
  *
@@ -17,6 +19,7 @@ public interface ICacheFactory {
    *
    * @return the new cache
    */
-  <K, V> ICache<K, V> create(CacheType type, int maxSize);
+  @Nonnull
+  <K, V> ICache<K, V> create(@Nonnull CacheType type, int maxSize);
 
 }

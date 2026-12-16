@@ -3,6 +3,8 @@ package com.pippsford.json.patch;
 import com.pippsford.json.patch.key.ArrayKey;
 import com.pippsford.json.patch.key.Key;
 import com.pippsford.json.patch.key.ObjectKey;
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import jakarta.json.JsonArray;
 import jakarta.json.JsonObject;
 import jakarta.json.JsonValue;
@@ -63,7 +65,8 @@ public final class PatchFactory {
    *
    * @return the patch
    */
-  public static Patch create(JsonValue source, JsonValue target) {
+  @Nonnull
+  public static Patch create(@Nonnull JsonValue source, @Nonnull JsonValue target) {
     return create(source, target, Collections.emptySet());
   }
 
@@ -77,7 +80,8 @@ public final class PatchFactory {
    *
    * @return the patch
    */
-  public static Patch create(JsonValue source, JsonValue target, Set<DiffFeatures> features) {
+  @Nonnull
+  public static Patch create(@Nonnull JsonValue source, @Nonnull JsonValue target, @Nullable Set<DiffFeatures> features) {
     PatchFactory diff = new PatchFactory(features);
     diff.generateDiffs(source, target);
     return diff.patchBuilder.build();

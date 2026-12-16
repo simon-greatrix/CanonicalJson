@@ -37,8 +37,9 @@ class TestValue extends Test {
   }
 
 
+  @Nonnull
   @Override
-  public <T extends JsonStructure> T apply(T target) {
+  public <T extends JsonStructure> T apply(@Nonnull T target) {
     JsonValue jsonValue = pointer.getValue(target);
     if (!value.equals(jsonValue)) {
       throw new IncorrectValueException("Test failed. Value at \"" + getPath() + "\" is not " + value);

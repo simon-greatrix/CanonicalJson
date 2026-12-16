@@ -2,6 +2,8 @@ package com.pippsford.json.io;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import jakarta.json.JsonConfig;
 import jakarta.json.JsonConfig.KeyStrategy;
 import jakarta.json.JsonReaderFactory;
@@ -11,6 +13,7 @@ import java.io.Reader;
 import java.nio.charset.Charset;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * A factory for creating JSON readers.
@@ -39,7 +42,7 @@ public class ReaderFactory implements JsonReaderFactory {
    *
    * @param config the reader configuration
    */
-  public ReaderFactory(Map<String, ?> config) {
+  public ReaderFactory(@Nullable Map<String, ?> config) {
     Object val = (config != null) ? config.get(JsonConfig.KEY_STRATEGY) : null;
     if (val == null) {
       keyStrategy = KeyStrategy.LAST;
@@ -63,24 +66,28 @@ public class ReaderFactory implements JsonReaderFactory {
 
 
   @Override
-  public CJReader createReader(Reader reader) {
+  @Nonnull
+  public CJReader createReader(@Nonnull Reader reader) {
     return new CJReader(reader, keyStrategy);
   }
 
 
   @Override
-  public CJReader createReader(InputStream in) {
+  @Nonnull
+  public CJReader createReader(@Nonnull InputStream in) {
     return createReader(in, UTF_8);
   }
 
 
   @Override
-  public CJReader createReader(InputStream in, Charset charset) {
-    return new CJReader(new InputStreamReader(in, charset), keyStrategy);
+  @Nonnull
+  public CJReader createReader(@Nonnull InputStream in, @Nullable Charset charset) {
+    return new CJReader(new InputStreamReader(in, Objects.requireNonNullElse(charset, UTF_8)), keyStrategy);
   }
 
 
   @Override
+  @Nonnull
   public Map<String, ?> getConfigInUse() {
     return config;
   }

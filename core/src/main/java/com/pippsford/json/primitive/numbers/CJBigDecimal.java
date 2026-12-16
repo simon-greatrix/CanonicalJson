@@ -1,5 +1,6 @@
 package com.pippsford.json.primitive.numbers;
 
+import jakarta.annotation.Nonnull;
 import java.io.IOException;
 import java.io.StringWriter;
 import java.math.BigDecimal;
@@ -22,18 +23,21 @@ public class CJBigDecimal extends CJNumber {
 
 
   @Override
+  @Nonnull
   public BigDecimal bigDecimalValue() {
     return value;
   }
 
 
   @Override
+  @Nonnull
   public BigInteger bigIntegerValue() {
     return value.toBigInteger();
   }
 
 
   @Override
+  @Nonnull
   public BigInteger bigIntegerValueExact() {
     return value.toBigIntegerExact();
   }
@@ -80,6 +84,7 @@ public class CJBigDecimal extends CJNumber {
 
 
   @Override
+  @Nonnull
   public BigDecimal getValue() {
     return value;
   }
@@ -122,6 +127,7 @@ public class CJBigDecimal extends CJNumber {
 
 
   @Override
+  @Nonnull
   public Number numberValue() {
     return value;
   }
@@ -139,7 +145,7 @@ public class CJBigDecimal extends CJNumber {
 
 
   @Override
-  public void writeTo(Appendable writer) throws IOException {
+  public void writeTo(@Nonnull Appendable writer) throws IOException {
     // Handle zero
     if (value.signum() == 0) {
       writer.append("0");

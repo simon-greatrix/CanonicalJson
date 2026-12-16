@@ -3,6 +3,7 @@ package com.pippsford.json.patch.ops;
 import com.pippsford.json.CJObject;
 import com.pippsford.json.builder.ObjectBuilder;
 import com.pippsford.json.patch.PatchOperation;
+import jakarta.annotation.Nonnull;
 import jakarta.json.JsonPatch.Operation;
 import jakarta.json.JsonStructure;
 import jakarta.json.JsonValue;
@@ -25,8 +26,8 @@ public class Replace extends PatchOperation {
    * @param value the value to replace with
    */
   public Replace(
-      String path,
-      JsonValue value
+      @Nonnull String path,
+      @Nonnull JsonValue value
   ) {
     super(path);
     this.value = value;
@@ -44,8 +45,9 @@ public class Replace extends PatchOperation {
   }
 
 
+  @Nonnull
   @Override
-  public <T extends JsonStructure> T apply(T target) {
+  public <T extends JsonStructure> T apply(@Nonnull T target) {
     return pointer.replace(target, value);
   }
 
@@ -66,6 +68,7 @@ public class Replace extends PatchOperation {
   }
 
 
+  @Nonnull
   @Override
   public Operation getOperation() {
     return Operation.REPLACE;
@@ -77,6 +80,7 @@ public class Replace extends PatchOperation {
    *
    * @return the value
    */
+  @Nonnull
   public JsonValue getValue() {
     return value;
   }
@@ -90,6 +94,7 @@ public class Replace extends PatchOperation {
   }
 
 
+  @Nonnull
   @Override
   public CJObject toJsonObject() {
     return new ObjectBuilder()

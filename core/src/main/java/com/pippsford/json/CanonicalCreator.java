@@ -6,6 +6,8 @@ import com.pippsford.json.primitive.CJNull;
 import com.pippsford.json.primitive.CJString;
 import com.pippsford.json.primitive.CJTrue;
 import com.pippsford.json.primitive.numbers.CJNumber;
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import jakarta.json.JsonArray;
 import jakarta.json.JsonNumber;
 import jakarta.json.JsonObject;
@@ -64,7 +66,8 @@ class CanonicalCreator {
    *
    * @return the Canonical
    */
-  static Canonical cast(JsonValue value) {
+  @Nonnull
+  static Canonical cast(@Nullable JsonValue value) {
     if (value == null) {
       return CJNull.NULL;
     }
@@ -91,12 +94,15 @@ class CanonicalCreator {
    *
    * @return the Canonical
    */
-  static Canonical create(Object value) {
+  @Nonnull
+  static Canonical create(@Nullable Object value) {
     for (CreateOp op : CREATORS) {
       if (op.test(value)) {
         return op.create(value);
       }
     }
+    // Java null gets converted to JSON null, so value cannot be null
+    assert value != null;
     throw new NotJsonException(value);
   }
 
@@ -127,9 +133,10 @@ class CanonicalCreator {
    *
    * @param jv the JSON value
    *
-   * @return the contained value
+   * @return the contained value (null if jv is null)
    */
-  static Object getValue(JsonValue jv) {
+  @Nullable
+  static Object getValue(@Nullable JsonValue jv) {
     if (jv instanceof CJStructure) {
       return ((CJStructure) jv).getExternalValue();
     }

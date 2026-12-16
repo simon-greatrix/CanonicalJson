@@ -1,5 +1,6 @@
 package com.pippsford.json.primitive;
 
+import jakarta.annotation.Nonnull;
 import jakarta.json.JsonValue;
 import java.io.IOException;
 import java.io.Serial;
@@ -28,6 +29,7 @@ public class CJFalse extends CJBase implements CJBoolean {
 
 
   @Override
+  @Nonnull
   public Boolean getValue() {
     return Boolean.FALSE;
   }
@@ -63,7 +65,7 @@ public class CJFalse extends CJBase implements CJBoolean {
 
 
   @Override
-  public void writeTo(Appendable writer) throws IOException {
+  public void writeTo(@Nonnull Appendable writer) throws IOException {
     writer.append("false");
   }
 

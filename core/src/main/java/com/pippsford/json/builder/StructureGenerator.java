@@ -3,6 +3,7 @@ package com.pippsford.json.builder;
 import com.pippsford.json.CJArray;
 import com.pippsford.json.CJObject;
 import com.pippsford.json.Canonical;
+import com.pippsford.json.io.GeneratorContext;
 import com.pippsford.json.io.InMemoryGenerator;
 import jakarta.json.JsonStructure;
 
@@ -52,7 +53,8 @@ public class StructureGenerator<X extends Canonical & JsonStructure> extends InM
   public X build() {
     if (result == null) {
       // if we are in the top structure rather than the root, end the structure.
-      if (context.getParent() != null && context.getParent().getParent() == null) {
+      GeneratorContext gc = context.getParent();
+      if (gc != null && gc.getParent() == null) {
         end();
       }
       close();

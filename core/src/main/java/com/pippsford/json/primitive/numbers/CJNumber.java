@@ -6,6 +6,8 @@ import com.pippsford.json.primitive.CJBase;
 import com.pippsford.json.primitive.CJString;
 import com.pippsford.json.primitive.cache.CacheManager;
 import com.pippsford.json.primitive.cache.ICache;
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import jakarta.json.JsonNumber;
 import jakarta.json.JsonValue;
 import java.io.IOException;
@@ -66,20 +68,22 @@ public abstract class CJNumber extends CJBase implements JsonNumber {
    *
    * @return the canonical JSON representation
    */
-  public static CJNumber cast(Number value) {
+  @Nonnull
+  public static CJNumber cast(@Nonnull Number value) {
     ICache<Number, CJNumber> cache = CacheManager.valueCache();
     return cache.get(value, CJNumber::create);
   }
 
 
   /**
-   * Cast a JsonNumber to a PNumber.
+   * Cast a JsonNumber to a CJNumber.
    *
    * @param jsonNumber the JsonNumber
    *
-   * @return the equivalent (or same) PNumber.
+   * @return the equivalent (or same) CJNumber.
    */
-  public static CJNumber cast(JsonNumber jsonNumber) {
+  @Nonnull
+  public static CJNumber cast(@Nonnull JsonNumber jsonNumber) {
     if (jsonNumber instanceof CJNumber) {
       return (CJNumber) jsonNumber;
     }
@@ -97,7 +101,8 @@ public abstract class CJNumber extends CJBase implements JsonNumber {
    *
    * @return the canonical JSON representation
    */
-  public static Canonical castUnsafe(Number value) {
+  @Nonnull
+  public static Canonical castUnsafe(@Nonnull Number value) {
     ICache<Number, CJNumber> cache = CacheManager.valueCache();
     try {
       return cache.get(value, CJNumber::create);
@@ -132,24 +137,26 @@ public abstract class CJNumber extends CJBase implements JsonNumber {
 
 
   /**
-   * Create a PNumber for an int. The actual type will either be a PInt.
+   * Create a CJNumber for an int. The actual type will either be a CJInt.
    *
    * @param i the int
    *
-   * @return the PNumber
+   * @return the CJNumber
    */
+  @Nonnull
   public static CJNumber create(int i) {
     return new CJInt(i);
   }
 
 
   /**
-   * Create a PNumber for a long. The actual type will either be a PInt or a PLong depending on the scale of the long.
+   * Create a CJNumber for a long. The actual type will either be a CJInt or a CJLong depending on the scale of the long.
    *
    * @param l the long
    *
-   * @return the PNumber
+   * @return the CJNumber
    */
+  @Nonnull
   public static CJNumber create(long l) {
     if (Integer.MIN_VALUE <= l && l <= Integer.MAX_VALUE) {
       return new CJInt((int) l);
@@ -165,6 +172,7 @@ public abstract class CJNumber extends CJBase implements JsonNumber {
    *
    * @return the new representation
    */
+  @Nonnull
   public static Number simplify(long l) {
     if (Integer.MIN_VALUE <= l && l <= Integer.MAX_VALUE) {
       return (int) l;
@@ -250,7 +258,8 @@ public abstract class CJNumber extends CJBase implements JsonNumber {
    *
    * @return the Double, or null if it wasn't a double
    */
-  public static Double toDouble(JsonValue canonical) {
+  @Nullable
+  public static Double toDouble(@Nonnull JsonValue canonical) {
     if (canonical.getValueType() == ValueType.NUMBER) {
       return ((JsonNumber) canonical).doubleValue();
     }
@@ -344,10 +353,12 @@ public abstract class CJNumber extends CJBase implements JsonNumber {
 
 
   @Override
+  @Nonnull
   public abstract Number getValue();
 
 
   @Override
+  @Nonnull
   public ValueType getValueType() {
     return ValueType.NUMBER;
   }
@@ -360,7 +371,7 @@ public abstract class CJNumber extends CJBase implements JsonNumber {
 
 
   @Override
-  public void writeTo(Appendable writer) throws IOException {
+  public void writeTo(@Nonnull Appendable writer) throws IOException {
     writer.append(toString());
   }
 

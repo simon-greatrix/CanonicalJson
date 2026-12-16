@@ -43,6 +43,7 @@ public interface JsonExtendedPointer extends JsonPointer {
    *
    * @return the path
    */
+  @Nonnull
   String getPath();
 
 
@@ -63,7 +64,7 @@ public interface JsonExtendedPointer extends JsonPointer {
    *
    * @return true if this is the parent of the other pointer
    */
-  boolean isParentOf(JsonExtendedPointer other);
+  boolean isParentOf(@Nonnull JsonExtendedPointer other);
 
 
   /**
@@ -74,7 +75,8 @@ public interface JsonExtendedPointer extends JsonPointer {
    * @return the referenced value in the target, or null
    * @throws NullPointerException if {@code target} is null
    */
-  JsonValue optValue(JsonStructure target);
+  @Nullable
+  JsonValue optValue(@Nonnull JsonStructure target);
 
 
   /**
@@ -84,6 +86,7 @@ public interface JsonExtendedPointer extends JsonPointer {
    *
    * @return the result
    */
-  ResultOfAdd testAdd(JsonStructure target);
+  @Nonnull
+  ResultOfAdd testAdd(@Nonnull JsonStructure target);
 
 }

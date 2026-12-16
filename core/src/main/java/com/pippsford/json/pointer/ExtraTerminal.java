@@ -2,6 +2,7 @@ package com.pippsford.json.pointer;
 
 import com.pippsford.json.exception.PointerIndexException;
 import com.pippsford.json.pointer.JsonExtendedPointer.ResultOfAdd;
+import jakarta.annotation.Nonnull;
 import jakarta.json.JsonArray;
 import jakarta.json.JsonValue;
 
@@ -18,7 +19,7 @@ class ExtraTerminal extends ObjectTerminal {
 
 
   @Override
-  public void add(JsonArray target, JsonValue value) {
+  public void add(@Nonnull JsonArray target, @Nonnull JsonValue value) {
     target.add(value);
   }
 
@@ -29,7 +30,7 @@ class ExtraTerminal extends ObjectTerminal {
 
 
   @Override
-  public boolean contains(PathElement other) {
+  public boolean contains(@Nonnull PathElement other) {
     if (other.isArrayType()) {
       // this is a wildcard match
       return true;
@@ -41,13 +42,13 @@ class ExtraTerminal extends ObjectTerminal {
 
 
   @Override
-  public boolean containsValue(JsonArray target) {
+  public boolean containsValue(@Nonnull JsonArray target) {
     return false;
   }
 
 
   @Override
-  public void copy(JsonArray source, JsonArray target) {
+  public void copy(@Nonnull JsonArray source, @Nonnull JsonArray target) {
     // works as a wildcard
     int s = source.size();
     while (target.size() < s) {
@@ -66,6 +67,7 @@ class ExtraTerminal extends ObjectTerminal {
   }
 
 
+  @Nonnull
   @Override
   public JsonValue getValue(JsonArray target) {
     throw bad(target.size());
@@ -84,8 +86,9 @@ class ExtraTerminal extends ObjectTerminal {
   }
 
 
+  @Nonnull
   @Override
-  public ResultOfAdd testAdd(JsonArray target) {
+  public ResultOfAdd testAdd(@Nonnull JsonArray target) {
     return ResultOfAdd.CREATE;
   }
 

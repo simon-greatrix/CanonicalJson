@@ -1,5 +1,7 @@
 package com.pippsford.json.primitive.cache;
 
+import jakarta.annotation.Nonnull;
+
 /**
  * A factory that creates "no cache" instances.
  *
@@ -14,8 +16,9 @@ public class NoCacheFactory implements ICacheFactory {
 
 
   @Override
-  public <K, V> ICache<K, V> create(CacheType type, int maxSize) {
-    return new NoCache<>();
+  @Nonnull
+  public <K, V> ICache<K, V> create(@Nonnull CacheType type, int maxSize) {
+    return NoCache.newInstance();
   }
 
 }

@@ -12,6 +12,7 @@ import com.pippsford.json.patch.ops.Test;
 import com.pippsford.json.pointer.JsonExtendedPointer;
 import com.pippsford.json.pointer.PointerFactory;
 import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import jakarta.json.JsonArray;
 import jakarta.json.JsonObject;
 import jakarta.json.JsonPatch.Operation;
@@ -34,7 +35,8 @@ public abstract class PatchOperation implements FormattedJson {
    *
    * @return the operations
    */
-  static List<PatchOperation> convert(JsonArray array) {
+  @Nonnull
+  static List<PatchOperation> convert(@Nullable JsonArray array) {
     if (array == null) {
       return List.of();
     }
@@ -55,7 +57,8 @@ public abstract class PatchOperation implements FormattedJson {
    * @return the operation
    * @throws InvalidPatchException if the operation is not recognised
    */
-  public static PatchOperation create(JsonObject object) {
+  @Nonnull
+  public static PatchOperation create(@Nonnull JsonObject object) {
     CJObject jsonObject = CJObject.asObject(object);
     String op = jsonObject.getString("op");
     return switch (op) {
@@ -116,7 +119,8 @@ public abstract class PatchOperation implements FormattedJson {
    *
    * @return the modified target
    */
-  public abstract <T extends JsonStructure> T apply(T target);
+  @Nonnull
+  public abstract <T extends JsonStructure> T apply(@Nonnull T target);
 
 
   @Override
@@ -137,6 +141,7 @@ public abstract class PatchOperation implements FormattedJson {
    *
    * @return the operation name
    */
+  @Nonnull
   public String getOp() {
     return getOperation().operationName();
   }
@@ -147,6 +152,7 @@ public abstract class PatchOperation implements FormattedJson {
    *
    * @return the operation.
    */
+  @Nonnull
   public abstract Operation getOperation();
 
 
@@ -155,6 +161,7 @@ public abstract class PatchOperation implements FormattedJson {
    *
    * @return the path
    */
+  @Nonnull
   public String getPath() {
     return path;
   }
@@ -165,6 +172,7 @@ public abstract class PatchOperation implements FormattedJson {
    *
    * @return the pointer
    */
+  @Nonnull
   public JsonExtendedPointer getPathPointer() {
     return pointer;
   }
@@ -181,6 +189,7 @@ public abstract class PatchOperation implements FormattedJson {
    *
    * @return the JSON object that specifies this operation
    */
+  @Nonnull
   public String toCanonicalString() {
     return toJsonObject().toCanonicalString();
   }
@@ -191,6 +200,7 @@ public abstract class PatchOperation implements FormattedJson {
    *
    * @return the JSON object that specifies this operation
    */
+  @Nonnull
   public abstract CJObject toJsonObject();
 
 
@@ -199,6 +209,7 @@ public abstract class PatchOperation implements FormattedJson {
    *
    * @return the JSON object that specifies this operation
    */
+  @Nonnull
   public String toPrettyString() {
     return toJsonObject().toPrettyString();
   }

@@ -1,5 +1,7 @@
 package com.pippsford.json.primitive;
 
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import jakarta.json.JsonValue;
 import java.io.IOException;
 import java.io.Serial;
@@ -28,12 +30,14 @@ public class CJNull extends CJBase {
 
 
   @Override
+  @Nullable
   public Object getValue() {
     return null;
   }
 
 
   @Override
+  @Nonnull
   public ValueType getValueType() {
     return ValueType.NULL;
   }
@@ -63,7 +67,7 @@ public class CJNull extends CJBase {
 
 
   @Override
-  public void writeTo(Appendable writer) throws IOException {
+  public void writeTo(@Nonnull Appendable writer) throws IOException {
     writer.append("null");
   }
 

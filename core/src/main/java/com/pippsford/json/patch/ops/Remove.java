@@ -3,6 +3,7 @@ package com.pippsford.json.patch.ops;
 import com.pippsford.json.CJObject;
 import com.pippsford.json.builder.ObjectBuilder;
 import com.pippsford.json.patch.PatchOperation;
+import jakarta.annotation.Nonnull;
 import jakarta.json.JsonPatch.Operation;
 import jakarta.json.JsonStructure;
 
@@ -18,7 +19,7 @@ public class Remove extends PatchOperation {
    *
    * @param path the path to remove
    */
-  public Remove(String path) {
+  public Remove(@Nonnull String path) {
     super(path);
   }
 
@@ -28,23 +29,26 @@ public class Remove extends PatchOperation {
    *
    * @param object the specification of the remove operation
    */
-  public Remove(CJObject object) {
+  public Remove(@Nonnull CJObject object) {
     super(object);
   }
 
 
+  @Nonnull
   @Override
-  public <T extends JsonStructure> T apply(T target) {
+  public <T extends JsonStructure> T apply(@Nonnull T target) {
     return pointer.remove(target);
   }
 
 
+  @Nonnull
   @Override
   public Operation getOperation() {
     return Operation.REMOVE;
   }
 
 
+  @Nonnull
   @Override
   public CJObject toJsonObject() {
     return new ObjectBuilder()

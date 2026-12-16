@@ -113,6 +113,7 @@ public class Pointer implements JsonExtendedPointer {
   }
 
 
+  @Nonnull
   @Override
   public String getPath() {
     return path;
@@ -127,7 +128,7 @@ public class Pointer implements JsonExtendedPointer {
 
 
   @Override
-  public JsonValue getValue(JsonStructure target) {
+  public JsonValue getValue(@Nonnull JsonStructure target) {
     if (target.getValueType() == ValueType.OBJECT) {
       return root.getValue((JsonObject) target);
     }
@@ -142,7 +143,7 @@ public class Pointer implements JsonExtendedPointer {
 
 
   @Override
-  public boolean isParentOf(JsonExtendedPointer other) {
+  public boolean isParentOf(@Nonnull JsonExtendedPointer other) {
     if (other instanceof EmptyPointer) {
       // Empty cannot be contained within this.
       return false;
@@ -152,7 +153,7 @@ public class Pointer implements JsonExtendedPointer {
 
 
   @Override
-  public JsonValue optValue(JsonStructure target) {
+  public JsonValue optValue(@Nonnull JsonStructure target) {
     if (target.getValueType() == ValueType.OBJECT) {
       return root.optValue((JsonObject) target);
     }
@@ -182,8 +183,9 @@ public class Pointer implements JsonExtendedPointer {
   }
 
 
+  @Nonnull
   @Override
-  public ResultOfAdd testAdd(JsonStructure target) {
+  public ResultOfAdd testAdd(@Nonnull JsonStructure target) {
     if (target.getValueType() == ValueType.OBJECT) {
       return root.testAdd((JsonObject) target);
     }

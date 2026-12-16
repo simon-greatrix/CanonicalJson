@@ -5,6 +5,7 @@ import com.pippsford.json.builder.ObjectBuilder;
 import com.pippsford.json.patch.PatchOperation;
 import com.pippsford.json.pointer.JsonExtendedPointer;
 import com.pippsford.json.pointer.PointerFactory;
+import jakarta.annotation.Nonnull;
 import jakarta.json.JsonPatch.Operation;
 import jakarta.json.JsonStructure;
 import jakarta.json.JsonValue;
@@ -28,8 +29,8 @@ public class Copy extends PatchOperation {
    * @param from the path to copy from
    */
   public Copy(
-      String path,
-      String from
+      @Nonnull String path,
+      @Nonnull String from
   ) {
     super(path);
     this.from = from;
@@ -42,15 +43,16 @@ public class Copy extends PatchOperation {
    *
    * @param object the representation of the copy operation
    */
-  public Copy(CJObject object) {
+  public Copy(@Nonnull CJObject object) {
     super(object);
     from = object.getString("from");
     fromPointer = PointerFactory.create(from);
   }
 
 
+  @Nonnull
   @Override
-  public <T extends JsonStructure> T apply(T target) {
+  public <T extends JsonStructure> T apply(@Nonnull T target) {
     JsonValue value = fromPointer.getValue(target);
     return pointer.add(target, value);
   }
@@ -77,6 +79,7 @@ public class Copy extends PatchOperation {
    *
    * @return the "from" path
    */
+  @Nonnull
   public String getFrom() {
     return from;
   }
@@ -87,11 +90,13 @@ public class Copy extends PatchOperation {
    *
    * @return the "from" pointer
    */
+  @Nonnull
   public JsonExtendedPointer getFromPointer() {
     return fromPointer;
   }
 
 
+  @Nonnull
   @Override
   public Operation getOperation() {
     return Operation.COPY;
@@ -106,6 +111,7 @@ public class Copy extends PatchOperation {
   }
 
 
+  @Nonnull
   @Override
   public CJObject toJsonObject() {
     return new ObjectBuilder()

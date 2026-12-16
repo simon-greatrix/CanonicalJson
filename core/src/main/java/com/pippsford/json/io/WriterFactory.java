@@ -2,6 +2,8 @@ package com.pippsford.json.io;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import jakarta.json.JsonException;
 import jakarta.json.JsonWriterFactory;
 import jakarta.json.stream.JsonGenerator;
@@ -37,26 +39,29 @@ public class WriterFactory implements JsonWriterFactory {
    *
    * @param generatorFactory the factory used to create writers.
    */
-  public WriterFactory(JsonGeneratorFactory generatorFactory) {
+  public WriterFactory(@Nonnull JsonGeneratorFactory generatorFactory) {
     this.generatorFactory = generatorFactory;
   }
 
 
   @Override
-  public CJWriter createWriter(Writer writer) {
+  @Nonnull
+  public CJWriter createWriter(@Nonnull Writer writer) {
     return new CJWriter(generatorFactory.createGenerator(writer));
   }
 
 
   @Override
-  public CJWriter createWriter(OutputStream out) {
+  @Nonnull
+  public CJWriter createWriter(@Nonnull OutputStream out) {
     return new CJWriter(generatorFactory.createGenerator(new OutputStreamWriter(out, UTF_8)));
   }
 
 
   @Override
-  public CJWriter createWriter(OutputStream out, Charset charset) {
-    if (!UTF_8.equals(charset)) {
+  @Nonnull
+  public CJWriter createWriter(OutputStream out, @Nullable Charset charset) {
+    if (charset != null && !UTF_8.equals(charset)) {
       throw new JsonException("Canonical JSON must be in UTF-8");
     }
     return createWriter(out);
@@ -64,6 +69,7 @@ public class WriterFactory implements JsonWriterFactory {
 
 
   @Override
+  @Nonnull
   public Map<String, ?> getConfigInUse() {
     return generatorFactory.getConfigInUse();
   }

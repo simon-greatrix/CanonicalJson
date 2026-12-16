@@ -37,8 +37,9 @@ class TestResult extends Test {
   }
 
 
+  @Nonnull
   @Override
-  public <T extends JsonStructure> T apply(T target) {
+  public <T extends JsonStructure> T apply(@Nonnull T target) {
     ResultOfAdd actual = pointer.testAdd(target);
     if (actual != resultOfAdd) {
       throw new JsonException("Add will " + actual + ", required to " + resultOfAdd + " at " + getPath());

@@ -7,6 +7,8 @@ import com.pippsford.json.io.Utf8Appendable;
 import com.pippsford.json.io.WriterFactory;
 import com.pippsford.json.primitive.CJNull;
 import com.pippsford.json.primitive.numbers.NumberParser;
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import jakarta.json.JsonStructure;
 import jakarta.json.JsonValue;
 import jakarta.json.JsonWriter;
@@ -46,7 +48,8 @@ public interface Canonical extends JsonValue, FormattedJson, Serializable {
    *
    * @return the Canonical
    */
-  static Canonical cast(JsonValue value) {
+  @Nonnull
+  static Canonical cast(@Nullable JsonValue value) {
     return CanonicalCreator.cast(value);
   }
 
@@ -57,7 +60,8 @@ public interface Canonical extends JsonValue, FormattedJson, Serializable {
    *
    * @return the Canonical
    */
-  static Canonical cast(Object value) {
+  @Nonnull
+  static Canonical cast(@Nullable Object value) {
     if (value == null) {
       return CJNull.NULL;
     }
@@ -77,7 +81,8 @@ public interface Canonical extends JsonValue, FormattedJson, Serializable {
    *
    * @return the Canonical
    */
-  static Canonical create(Object value) {
+  @Nonnull
+  static Canonical create(@Nullable Object value) {
     return CanonicalCreator.create(value);
   }
 
@@ -90,7 +95,9 @@ public interface Canonical extends JsonValue, FormattedJson, Serializable {
    * @return the empty structure
    */
   @SuppressWarnings("unchecked")
-  static <T extends JsonStructure> T createEmpty(T example) {
+  @Nonnull
+  static <T extends JsonStructure> T createEmpty(@Nonnull T example) {
+    //noinspection ConstantValue
     if (example == null) {
       throw new IncorrectTypeException(IS_STRUCTURE, ValueType.NULL);
     }
@@ -108,7 +115,8 @@ public interface Canonical extends JsonValue, FormattedJson, Serializable {
    *
    * @return the contained value
    */
-  static Object getValue(JsonValue jv) {
+  @Nullable
+  static Object getValue(@Nullable JsonValue jv) {
     return CanonicalCreator.getValue(jv);
   }
 
@@ -122,7 +130,8 @@ public interface Canonical extends JsonValue, FormattedJson, Serializable {
    *
    * @return the value if possible, otherwise the default
    */
-  static <T> T getValue(Class<T> reqType, JsonValue jv, T defaultValue) {
+  @Nullable
+  static <T> T getValue(@Nonnull Class<T> reqType, @Nullable JsonValue jv, @Nullable T defaultValue) {
     Object value = getValue(jv);
     if (reqType.isInstance(value)) {
       return reqType.cast(value);
@@ -137,10 +146,11 @@ public interface Canonical extends JsonValue, FormattedJson, Serializable {
    * @param jv      the JSON value
    * @param <T>     the required type
    *
-   * @return the value if possible
+   * @return the value if possible (will be null if jv is null)
    * @throws ClassCastException if the value is not of the required type
    */
-  static <T> T getValue(Class<T> reqType, JsonValue jv) {
+  @Nullable
+  static <T> T getValue(@Nonnull Class<T> reqType, @Nullable JsonValue jv) {
     return reqType.cast(getValue(jv));
   }
 
@@ -151,7 +161,7 @@ public interface Canonical extends JsonValue, FormattedJson, Serializable {
    *
    * @return true if the value is not null and is an array
    */
-  static boolean isArray(JsonValue jv) {
+  static boolean isArray(@Nullable JsonValue jv) {
     return jv != null && jv.getValueType() == ValueType.ARRAY;
   }
 
@@ -162,7 +172,7 @@ public interface Canonical extends JsonValue, FormattedJson, Serializable {
    *
    * @return true if the value is not null and is an array
    */
-  static boolean isBoolean(JsonValue jv) {
+  static boolean isBoolean(@Nullable JsonValue jv) {
     return (jv != null) && (jv.getValueType() == ValueType.TRUE || jv.getValueType() == ValueType.FALSE);
   }
 
@@ -173,7 +183,7 @@ public interface Canonical extends JsonValue, FormattedJson, Serializable {
    *
    * @return true if the value is not null and is a JSON null
    */
-  static boolean isNull(JsonValue jv) {
+  static boolean isNull(@Nullable JsonValue jv) {
     return jv != null && jv.getValueType() == ValueType.NULL;
   }
 
@@ -184,7 +194,7 @@ public interface Canonical extends JsonValue, FormattedJson, Serializable {
    *
    * @return true if the value is not null and is a number
    */
-  static boolean isNumber(JsonValue jv) {
+  static boolean isNumber(@Nullable JsonValue jv) {
     return jv != null && jv.getValueType() == ValueType.NUMBER;
   }
 
@@ -195,7 +205,7 @@ public interface Canonical extends JsonValue, FormattedJson, Serializable {
    *
    * @return true if the value is not null and is an array
    */
-  static boolean isObject(JsonValue jv) {
+  static boolean isObject(@Nullable JsonValue jv) {
     return jv != null && jv.getValueType() == ValueType.OBJECT;
   }
 
@@ -206,7 +216,7 @@ public interface Canonical extends JsonValue, FormattedJson, Serializable {
    *
    * @return true if the value is not null and is an array
    */
-  static boolean isString(JsonValue jv) {
+  static boolean isString(@Nullable JsonValue jv) {
     return jv != null && jv.getValueType() == ValueType.STRING;
   }
 
@@ -215,9 +225,10 @@ public interface Canonical extends JsonValue, FormattedJson, Serializable {
    *
    * @param n the number
    *
-   * @return the BigDecimal
+   * @return the BigDecimal (or null if n is null)
    */
-  static BigDecimal toBigDecimal(Number n) {
+  @Nullable
+  static BigDecimal toBigDecimal(@Nullable Number n) {
     if (n == null) {
       return null;
     }
@@ -243,9 +254,10 @@ public interface Canonical extends JsonValue, FormattedJson, Serializable {
    *
    * @param n the number
    *
-   * @return the BigInteger
+   * @return the BigInteger, or null if n is null.
    */
-  static BigInteger toBigInteger(Number n) {
+  @Nullable
+  static BigInteger toBigInteger(@Nullable Number n) {
     if (n == null) {
       return null;
     }
@@ -268,7 +280,8 @@ public interface Canonical extends JsonValue, FormattedJson, Serializable {
    *
    * @return the canonical JSON
    */
-  static String toCanonicalString(Canonical value) {
+  @Nonnull
+  static String toCanonicalString(@Nullable Canonical value) {
     return (value != null) ? value.toCanonicalString() : CJNull.NULL.toCanonicalString();
   }
 
@@ -279,7 +292,8 @@ public interface Canonical extends JsonValue, FormattedJson, Serializable {
    *
    * @return the JSON
    */
-  static CJArray toJsonArray(String text) {
+  @Nonnull
+  static CJArray toJsonArray(@Nonnull String text) {
     try (
         CJReader reader = ReaderFactory.STANDARD.createReader(new StringReader(text))
     ) {
@@ -294,7 +308,8 @@ public interface Canonical extends JsonValue, FormattedJson, Serializable {
    *
    * @return the JSON
    */
-  static CJObject toJsonObject(String text) {
+  @Nonnull
+  static CJObject toJsonObject(@Nonnull String text) {
     try (
         CJReader reader = ReaderFactory.STANDARD.createReader(new StringReader(text))
     ) {
@@ -309,18 +324,24 @@ public interface Canonical extends JsonValue, FormattedJson, Serializable {
    *
    * @return the pretty JSON
    */
-  static String toPrettyString(Canonical value) {
+  @Nonnull
+  static String toPrettyString(@Nullable Canonical value) {
     return (value != null) ? value.toPrettyString() : CJNull.NULL.toPrettyString();
   }
 
   /**
    * Convert any JSON to text.
    *
-   * @param value the json value
+   * @param value the JSON value
    *
    * @return the textual representation
    */
-  static String toText(JsonValue value) {
+  @Nonnull
+  static String toText(@Nullable JsonValue value) {
+    if (value == null) {
+      return CJNull.NULL.toCanonicalString();
+    }
+
     StringWriter sw = new StringWriter();
     try (
         JsonWriter jw = WriterFactory.STANDARD.createWriter(sw)
@@ -331,6 +352,7 @@ public interface Canonical extends JsonValue, FormattedJson, Serializable {
   }
 
   @Override
+  @Nonnull
   default CJArray asJsonArray() {
     try {
       return (CJArray) this;
@@ -343,6 +365,7 @@ public interface Canonical extends JsonValue, FormattedJson, Serializable {
 
 
   @Override
+  @Nonnull
   default CJObject asJsonObject() {
     try {
       return (CJObject) this;
@@ -359,6 +382,7 @@ public interface Canonical extends JsonValue, FormattedJson, Serializable {
    *
    * @return a copy of this
    */
+  @Nonnull
   Canonical copy();
 
 
@@ -368,6 +392,7 @@ public interface Canonical extends JsonValue, FormattedJson, Serializable {
    * @return the value
    */
   @SuppressWarnings("checkstyle:OverloadMethodsDeclarationOrder")
+  @Nullable
   Object getValue();
 
 
@@ -381,7 +406,8 @@ public interface Canonical extends JsonValue, FormattedJson, Serializable {
    * @return the value
    */
   @SuppressWarnings("checkstyle:OverloadMethodsDeclarationOrder")
-  <T> T getValue(Class<T> reqType, T defaultValue);
+  @Nullable
+  <T> T getValue(@Nonnull Class<T> reqType, @Nullable T defaultValue);
 
 
   /**
@@ -392,7 +418,8 @@ public interface Canonical extends JsonValue, FormattedJson, Serializable {
    *
    * @return the value
    */
-  <T> T getValueSafe(Class<T> reqType);
+  @Nullable
+  <T> T getValueSafe(@Nonnull Class<T> reqType);
 
 
   /**
@@ -400,6 +427,7 @@ public interface Canonical extends JsonValue, FormattedJson, Serializable {
    *
    * @return the canonical JSON.
    */
+  @Nonnull
   default String toCanonicalString() {
     return toString();
   }
@@ -410,6 +438,7 @@ public interface Canonical extends JsonValue, FormattedJson, Serializable {
    *
    * @return the pretty JSON
    */
+  @Nonnull
   default String toPrettyString() {
     return toString();
   }
@@ -422,7 +451,7 @@ public interface Canonical extends JsonValue, FormattedJson, Serializable {
    *
    * @throws IOException if the write fails
    */
-  default void writeTo(OutputStream out) throws IOException {
+  default void writeTo(@Nonnull OutputStream out) throws IOException {
     Utf8Appendable utf8Appendable = new Utf8Appendable(out);
     writeTo(utf8Appendable);
     utf8Appendable.finish();
@@ -436,6 +465,6 @@ public interface Canonical extends JsonValue, FormattedJson, Serializable {
    *
    * @throws IOException if writing fails
    */
-  void writeTo(Appendable writer) throws IOException;
+  void writeTo(@Nonnull Appendable writer) throws IOException;
 
 }

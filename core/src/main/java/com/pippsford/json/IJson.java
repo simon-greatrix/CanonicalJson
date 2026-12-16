@@ -5,6 +5,7 @@ import com.pippsford.json.ijson.ForbiddenIJsonException;
 import com.pippsford.json.ijson.IJsonNumberSerializer;
 import com.pippsford.json.primitive.numbers.CJNumber;
 import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import jakarta.json.JsonArray;
 import jakarta.json.JsonNumber;
 import jakarta.json.JsonObject;
@@ -65,7 +66,7 @@ public class IJson {
    *
    * @return true if the value can be safely represented.
    */
-  public static boolean isCompatible(JsonValue value) {
+  public static boolean isCompatible(@Nullable JsonValue value) {
     if (value == null) {
       return true;
     }
@@ -148,7 +149,7 @@ public class IJson {
    * @param out   the output stream to write to
    * @param value the JsonValue to write as canonical I-JSON
    */
-  public static void serialize(@Nonnull OutputStream out, JsonValue value) {
+  public static void serialize(@Nonnull OutputStream out, @Nullable JsonValue value) {
     try {
       serializeInternal(out, value);
     } catch (IOException e) {
@@ -164,7 +165,7 @@ public class IJson {
    *
    * @return the JsonValue as canonical I-JSON
    */
-  public static byte[] serialize(JsonValue value) {
+  public static byte[] serialize(@Nullable JsonValue value) {
     ByteArrayOutputStream baos = new ByteArrayOutputStream();
     serialize(baos, value);
     return baos.toByteArray();
@@ -231,7 +232,7 @@ public class IJson {
   }
 
 
-  private static void serializeInternal(@Nonnull OutputStream out, JsonValue value) throws IOException {
+  private static void serializeInternal(@Nonnull OutputStream out, @Nullable JsonValue value) throws IOException {
     if (value == null) {
       serializeNull(out);
       return;
@@ -282,7 +283,7 @@ public class IJson {
       return;
     }
 
-    throw new ForbiddenIJsonException("Bad number:" + value.toString());
+    throw new ForbiddenIJsonException("Bad number:" + value);
   }
 
 
@@ -353,7 +354,8 @@ public class IJson {
    *
    * @return the JsonValue as canonical I-JSON
    */
-  public static String serializeToText(JsonValue value) {
+  @Nonnull
+  public static String serializeToText(@Nullable JsonValue value) {
     ByteArrayOutputStream baos = new ByteArrayOutputStream();
     serialize(baos, value);
     return baos.toString(StandardCharsets.UTF_8);

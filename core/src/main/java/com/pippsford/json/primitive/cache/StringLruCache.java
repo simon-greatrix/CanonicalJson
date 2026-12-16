@@ -1,6 +1,7 @@
 package com.pippsford.json.primitive.cache;
 
 import com.pippsford.json.primitive.CJString;
+import edu.umd.cs.findbugs.annotations.NonNull;
 import jakarta.annotation.Nonnull;
 import java.util.function.Function;
 
@@ -41,7 +42,7 @@ public class StringLruCache extends SimpleLruCache<String, CJString> {
 
   @Nonnull
   @Override
-  public CJString get(String key, Function<String, CJString> creator) {
+  public CJString get(@NonNull String key, @Nonnull Function<String, CJString> creator) {
     if (key.length() <= maxLength) {
       return super.get(key, creator);
     }
