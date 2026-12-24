@@ -24,7 +24,7 @@ public class NoOpFormatter implements Formatter {
    *
    * @param appendable the appendable
    */
-  public NoOpFormatter(Appendable appendable) {
+  public NoOpFormatter(@Nonnull Appendable appendable) {
     this.appendable = appendable;
   }
 

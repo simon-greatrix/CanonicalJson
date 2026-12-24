@@ -1,5 +1,7 @@
 package com.pippsford.json.patch.key;
 
+import jakarta.annotation.Nullable;
+
 /**
  * Parts of a pointer for a patch.
  */
@@ -14,7 +16,7 @@ public abstract class Key {
    *
    * @param parent the parent key
    */
-  protected Key(Key parent) {
+  protected Key(@Nullable Key parent) {
     this.parent = parent;
   }
 

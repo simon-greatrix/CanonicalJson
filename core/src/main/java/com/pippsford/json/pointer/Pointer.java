@@ -24,7 +24,8 @@ public class Pointer implements JsonExtendedPointer {
    *
    * @return the escape key (or the original key if no escaping was required)
    */
-  public static String escapeKey(String key) {
+  @Nonnull
+  public static String escapeKey(@Nonnull String key) {
     if (key.indexOf('~') == -1 && key.indexOf('/') == -1) {
       return key;
     }
@@ -45,14 +46,14 @@ public class Pointer implements JsonExtendedPointer {
    * @param path the path
    * @param root the root of this path
    */
-  public Pointer(String path, PathElement root) {
+  public Pointer(@Nonnull String path, @Nonnull PathElement root) {
     this.path = path;
     this.root = root;
   }
 
 
   @Override
-  public <T extends JsonStructure> T add(T target, JsonValue value) {
+  public <T extends JsonStructure> T add(@Nonnull T target, @Nonnull JsonValue value) {
     if (target.getValueType() == ValueType.OBJECT) {
       root.add((JsonObject) target, value);
     } else {
@@ -127,6 +128,7 @@ public class Pointer implements JsonExtendedPointer {
   }
 
 
+  @Nonnull
   @Override
   public JsonValue getValue(@Nonnull JsonStructure target) {
     if (target.getValueType() == ValueType.OBJECT) {
@@ -152,6 +154,7 @@ public class Pointer implements JsonExtendedPointer {
   }
 
 
+  @Nullable
   @Override
   public JsonValue optValue(@Nonnull JsonStructure target) {
     if (target.getValueType() == ValueType.OBJECT) {
@@ -162,7 +165,7 @@ public class Pointer implements JsonExtendedPointer {
 
 
   @Override
-  public <T extends JsonStructure> T remove(T target) {
+  public <T extends JsonStructure> T remove(@Nonnull T target) {
     if (target.getValueType() == ValueType.OBJECT) {
       root.remove((JsonObject) target);
     } else {
@@ -173,7 +176,7 @@ public class Pointer implements JsonExtendedPointer {
 
 
   @Override
-  public <T extends JsonStructure> T replace(T target, JsonValue value) {
+  public <T extends JsonStructure> T replace(@Nonnull T target, JsonValue value) {
     if (target.getValueType() == ValueType.OBJECT) {
       root.replace((JsonObject) target, value);
     } else {

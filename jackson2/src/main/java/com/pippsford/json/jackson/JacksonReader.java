@@ -1,5 +1,6 @@
 package com.pippsford.json.jackson;
 
+import jakarta.annotation.Nonnull;
 import java.io.IOException;
 import java.util.Collections;
 import java.util.EnumMap;
@@ -71,7 +72,7 @@ public class JacksonReader implements JsonReader {
    *
    * @param jsonParser Jackson parser to read from
    */
-  public JacksonReader(JsonParser jsonParser) {
+  public JacksonReader(@Nonnull JsonParser jsonParser) {
     this.jsonParser = jsonParser;
   }
 
@@ -81,7 +82,7 @@ public class JacksonReader implements JsonReader {
    *
    * @param treeNode Jackson Tree Node to read from
    */
-  public JacksonReader(TreeNode treeNode) {
+  public JacksonReader(@Nonnull TreeNode treeNode) {
     jsonParser = treeNode.traverse();
   }
 
@@ -172,6 +173,7 @@ public class JacksonReader implements JsonReader {
   }
 
 
+  @Nonnull
   @Override
   public JsonStructure read() {
     checkUsed();
@@ -191,6 +193,7 @@ public class JacksonReader implements JsonReader {
 
 
   @Override
+  @Nonnull
   public JsonArray readArray() {
     checkUsed();
     try {
@@ -206,6 +209,7 @@ public class JacksonReader implements JsonReader {
 
 
   @Override
+  @Nonnull
   public JsonObject readObject() {
     checkUsed();
     try {
@@ -225,6 +229,7 @@ public class JacksonReader implements JsonReader {
 
 
   @Override
+  @Nonnull
   public JsonValue readValue() {
     checkUsed();
     try {

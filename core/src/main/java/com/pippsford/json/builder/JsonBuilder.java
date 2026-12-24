@@ -1,6 +1,8 @@
 package com.pippsford.json.builder;
 
 import com.pippsford.json.exception.NonFiniteNumberException;
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import jakarta.json.JsonArrayBuilder;
 import jakarta.json.JsonObjectBuilder;
 import jakarta.json.JsonValue;
@@ -21,7 +23,8 @@ public class JsonBuilder {
    * @return a new object builder
    * @throws NullPointerException if the specified name is null
    */
-  public static ObjectBuilder add(String name, JsonValue value) {
+  @Nonnull
+  public static ObjectBuilder add(@Nonnull String name, @Nullable JsonValue value) {
     return new ObjectBuilder().add(name, value);
   }
 
@@ -37,7 +40,8 @@ public class JsonBuilder {
    * @return a new object builder
    * @throws NullPointerException if the specified name is null
    */
-  public static ObjectBuilder add(String name, String value) {
+  @Nonnull
+  public static ObjectBuilder add(@Nonnull String name, @Nullable String value) {
     return new ObjectBuilder().add(name, value);
   }
 
@@ -54,7 +58,8 @@ public class JsonBuilder {
    * @throws NullPointerException if the specified name is null
    * @see jakarta.json.JsonNumber
    */
-  public static ObjectBuilder add(String name, BigInteger value) {
+  @Nonnull
+  public static ObjectBuilder add(@Nonnull String name, @Nullable BigInteger value) {
     return new ObjectBuilder().add(name, value);
   }
 
@@ -71,7 +76,8 @@ public class JsonBuilder {
    * @throws NullPointerException if the specified name is null
    * @see jakarta.json.JsonNumber
    */
-  public static ObjectBuilder add(String name, BigDecimal value) {
+  @Nonnull
+  public static ObjectBuilder add(@Nonnull String name, @Nullable BigDecimal value) {
     return new ObjectBuilder().add(name, value);
   }
 
@@ -88,7 +94,8 @@ public class JsonBuilder {
    * @throws NullPointerException if the specified name is null
    * @see jakarta.json.JsonNumber
    */
-  public static ObjectBuilder add(String name, int value) {
+  @Nonnull
+  public static ObjectBuilder add(@Nonnull String name, int value) {
     return new ObjectBuilder().add(name, value);
   }
 
@@ -105,7 +112,8 @@ public class JsonBuilder {
    * @throws NullPointerException if the specified name is null
    * @see jakarta.json.JsonNumber
    */
-  public static ObjectBuilder add(String name, long value) {
+  @Nonnull
+  public static ObjectBuilder add(@Nonnull String name, long value) {
     return new ObjectBuilder().add(name, value);
   }
 
@@ -123,7 +131,8 @@ public class JsonBuilder {
    * @throws NullPointerException     if the specified name is null
    * @see jakarta.json.JsonNumber
    */
-  public static ObjectBuilder add(String name, double value) {
+  @Nonnull
+  public static ObjectBuilder add(@Nonnull String name, double value) {
     return new ObjectBuilder().add(name, value);
   }
 
@@ -140,7 +149,8 @@ public class JsonBuilder {
    * @return a new object builder
    * @throws NullPointerException if the specified name is null
    */
-  public static ObjectBuilder add(String name, boolean value) {
+  @Nonnull
+  public static ObjectBuilder add(@Nonnull String name, boolean value) {
     return new ObjectBuilder().add(name, value);
   }
 
@@ -158,7 +168,8 @@ public class JsonBuilder {
    * @return a new object builder
    * @throws NullPointerException if the specified name or builder is null
    */
-  public static ObjectBuilder add(String name, JsonObjectBuilder builder) {
+  @Nonnull
+  public static ObjectBuilder add(@Nonnull String name, JsonObjectBuilder builder) {
     return new ObjectBuilder().add(name, builder.build());
   }
 
@@ -176,7 +187,8 @@ public class JsonBuilder {
    * @return a new object builder
    * @throws NullPointerException if the specified name or builder is null
    */
-  public static ObjectBuilder add(String name, JsonArrayBuilder builder) {
+  @Nonnull
+  public static ObjectBuilder add(@Nonnull String name, @Nonnull JsonArrayBuilder builder) {
     return new ObjectBuilder().add(name, builder.build());
   }
 
@@ -188,7 +200,8 @@ public class JsonBuilder {
    *
    * @return a new array builder
    */
-  public static ArrayBuilder add(JsonValue value) {
+  @Nonnull
+  public static ArrayBuilder add(@Nullable JsonValue value) {
     return new ArrayBuilder().add(value);
   }
 
@@ -200,7 +213,8 @@ public class JsonBuilder {
    *
    * @return a new array builder
    */
-  public static ArrayBuilder add(String value) {
+  @Nonnull
+  public static ArrayBuilder add(@Nullable String value) {
     return new ArrayBuilder().add(value);
   }
 
@@ -213,7 +227,8 @@ public class JsonBuilder {
    * @return a new array builder
    * @see jakarta.json.JsonNumber
    */
-  public static ArrayBuilder add(BigDecimal value) {
+  @Nonnull
+  public static ArrayBuilder add(@Nullable BigDecimal value) {
     return new ArrayBuilder().add(value);
   }
 
@@ -226,7 +241,8 @@ public class JsonBuilder {
    * @return a new array builder
    * @see jakarta.json.JsonNumber
    */
-  public static ArrayBuilder add(BigInteger value) {
+  @Nonnull
+  public static ArrayBuilder add(@Nullable BigInteger value) {
     return new ArrayBuilder().add(value);
   }
 
@@ -239,6 +255,7 @@ public class JsonBuilder {
    * @return a new array builder
    * @see jakarta.json.JsonNumber
    */
+  @Nonnull
   public static ArrayBuilder add(int value) {
     return new ArrayBuilder().add(value);
   }
@@ -252,6 +269,7 @@ public class JsonBuilder {
    * @return a new array builder
    * @see jakarta.json.JsonNumber
    */
+  @Nonnull
   public static ArrayBuilder add(long value) {
     return new ArrayBuilder().add(value);
   }
@@ -266,6 +284,7 @@ public class JsonBuilder {
    * @throws NonFiniteNumberException if the value is Not-a-Number (NaN) or infinity
    * @see jakarta.json.JsonNumber
    */
+  @Nonnull
   public static ArrayBuilder add(double value) {
     return new ArrayBuilder().add(value);
   }
@@ -278,6 +297,7 @@ public class JsonBuilder {
    *
    * @return a new array builder
    */
+  @Nonnull
   public static ArrayBuilder add(boolean value) {
     return new ArrayBuilder().add(value);
   }
@@ -291,7 +311,8 @@ public class JsonBuilder {
    * @return a new array builder
    * @throws NullPointerException if the specified builder is null
    */
-  public static ArrayBuilder add(JsonObjectBuilder builder) {
+  @Nonnull
+  public static ArrayBuilder add(@Nonnull JsonObjectBuilder builder) {
     return new ArrayBuilder().add(builder);
   }
 
@@ -304,7 +325,8 @@ public class JsonBuilder {
    * @return a new array builder
    * @throws NullPointerException if the specified builder is null
    */
-  public static ArrayBuilder add(JsonArrayBuilder builder) {
+  @Nonnull
+  public static ArrayBuilder add(@Nonnull JsonArrayBuilder builder) {
     return new ArrayBuilder().add(builder);
   }
 
@@ -320,7 +342,8 @@ public class JsonBuilder {
    * @return a new object builder
    * @throws NullPointerException if the specified builder is null
    */
-  public static ObjectBuilder addAll(JsonObjectBuilder builder) {
+  @Nonnull
+  public static ObjectBuilder addAll(@Nonnull JsonObjectBuilder builder) {
     return new ObjectBuilder().addAll(builder);
   }
 
@@ -333,7 +356,8 @@ public class JsonBuilder {
    * @return a new array builder
    * @throws NullPointerException if the specified builder is null
    */
-  public static ArrayBuilder addAll(JsonArrayBuilder builder) {
+  @Nonnull
+  public static ArrayBuilder addAll(@Nonnull JsonArrayBuilder builder) {
     return new ArrayBuilder().addAll(builder);
   }
 
@@ -348,7 +372,8 @@ public class JsonBuilder {
    *
    * @return a new object builder
    */
-  public static ObjectBuilder addNull(String name) {
+  @Nonnull
+  public static ObjectBuilder addNull(@Nonnull String name) {
     return new ObjectBuilder().addNull(name);
   }
 
@@ -358,6 +383,7 @@ public class JsonBuilder {
    *
    * @return a new array builder
    */
+  @Nonnull
   public static ArrayBuilder addNull() {
     return new ArrayBuilder().addNull();
   }

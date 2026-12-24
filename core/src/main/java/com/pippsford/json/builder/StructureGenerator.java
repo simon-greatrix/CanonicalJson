@@ -5,6 +5,7 @@ import com.pippsford.json.CJObject;
 import com.pippsford.json.Canonical;
 import com.pippsford.json.io.GeneratorContext;
 import com.pippsford.json.io.InMemoryGenerator;
+import jakarta.annotation.Nonnull;
 import jakarta.json.JsonStructure;
 
 /**
@@ -19,6 +20,7 @@ public class StructureGenerator<X extends Canonical & JsonStructure> extends InM
    *
    * @return the generator
    */
+  @Nonnull
   @SuppressWarnings("java:S2095") // no need to close the generator that is returned
   public static StructureGenerator<CJArray> newArray() {
     StructureGenerator<CJArray> g = new StructureGenerator<>();
@@ -31,6 +33,7 @@ public class StructureGenerator<X extends Canonical & JsonStructure> extends InM
    *
    * @return the generator
    */
+  @Nonnull
   @SuppressWarnings("java:S2095") // no need to close the generator that is returned
   public static StructureGenerator<CJObject> newObject() {
     StructureGenerator<CJObject> g = new StructureGenerator<>();
@@ -50,6 +53,7 @@ public class StructureGenerator<X extends Canonical & JsonStructure> extends InM
    *
    * @return the constructed JSON
    */
+  @Nonnull
   public X build() {
     if (result == null) {
       // if we are in the top structure rather than the root, end the structure.

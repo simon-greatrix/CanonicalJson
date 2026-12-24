@@ -39,7 +39,7 @@ public class Replace extends PatchOperation {
    *
    * @param object the representation of the replace operation
    */
-  public Replace(CJObject object) {
+  public Replace(@Nonnull CJObject object) {
     super(object);
     value = object.getJsonValue("value");
   }

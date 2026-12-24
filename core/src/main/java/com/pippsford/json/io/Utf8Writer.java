@@ -21,7 +21,7 @@ public class Utf8Writer extends Writer implements Appendable {
    *
    * @param output the output stream
    */
-  public Utf8Writer(OutputStream output) {
+  public Utf8Writer(@Nonnull OutputStream output) {
     appendable = new Utf8Appendable(output);
   }
 

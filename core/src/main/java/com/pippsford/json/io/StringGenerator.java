@@ -1,5 +1,6 @@
 package com.pippsford.json.io;
 
+import jakarta.annotation.Nullable;
 import java.io.StringWriter;
 import java.util.Map;
 import java.util.Objects;
@@ -20,7 +21,7 @@ public class StringGenerator extends DelegatingGenerator<StringGenerator> {
    *
    * @param factory factory used to create the generator.
    */
-  public StringGenerator(GeneratorFactory factory) {
+  public StringGenerator(@Nullable GeneratorFactory factory) {
     delegate = Objects.requireNonNullElseGet(factory, () -> new GeneratorFactory(null)).createGenerator(writer);
   }
 
@@ -30,7 +31,7 @@ public class StringGenerator extends DelegatingGenerator<StringGenerator> {
    *
    * @param config configuration for the factory used to create the generator.
    */
-  public StringGenerator(Map<String, ?> config) {
+  public StringGenerator(@Nullable Map<String, ?> config) {
     delegate = new GeneratorFactory(config).createGenerator(writer);
   }
 

@@ -1,5 +1,7 @@
 package com.pippsford.json.patch.key;
 
+import jakarta.annotation.Nullable;
+
 /**
  * An array index which makes part of a pointer for a patch.
  */
@@ -14,7 +16,7 @@ public class ArrayKey extends Key {
    * @param parent the parent key
    * @param index  the index in an array
    */
-  public ArrayKey(Key parent, int index) {
+  public ArrayKey(@Nullable Key parent, int index) {
     super(parent);
     this.index = index;
   }

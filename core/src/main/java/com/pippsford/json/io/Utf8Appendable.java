@@ -1,5 +1,6 @@
 package com.pippsford.json.io;
 
+import jakarta.annotation.Nonnull;
 import java.io.IOException;
 import java.io.OutputStream;
 
@@ -22,19 +23,21 @@ public class Utf8Appendable implements Appendable {
    *
    * @param output the output stream
    */
-  public Utf8Appendable(OutputStream output) {
+  public Utf8Appendable(@Nonnull OutputStream output) {
     this.output = output;
   }
 
 
   @Override
-  public Appendable append(CharSequence csq) throws IOException {
+  @Nonnull
+  public Appendable append(@Nonnull CharSequence csq) throws IOException {
     return append(csq, 0, csq.length());
   }
 
 
   @Override
-  public Appendable append(CharSequence csq, int start, int end) throws IOException {
+  @Nonnull
+  public Appendable append(@Nonnull CharSequence csq, int start, int end) throws IOException {
     for (int i = start; i < end; i++) {
       write(csq.charAt(i));
     }
@@ -43,6 +46,7 @@ public class Utf8Appendable implements Appendable {
 
 
   @Override
+  @Nonnull
   public Appendable append(char c) throws IOException {
     write(c);
     return this;
@@ -58,7 +62,7 @@ public class Utf8Appendable implements Appendable {
    *
    * @throws IOException if the wrapped output stream fails
    */
-  public void append(char[] buffer, int offset, int length) throws IOException {
+  public void append(@Nonnull char[] buffer, int offset, int length) throws IOException {
     int e = offset + length;
     for (int i = offset; i < e; i++) {
       write(buffer[i]);

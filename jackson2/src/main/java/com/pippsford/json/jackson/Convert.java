@@ -15,6 +15,8 @@ import com.pippsford.json.primitive.CJNull;
 import com.pippsford.json.primitive.CJString;
 import com.pippsford.json.primitive.CJTrue;
 import com.pippsford.json.primitive.numbers.CJNumber;
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import jakarta.json.JsonArray;
 import jakarta.json.JsonException;
 import jakarta.json.JsonNumber;
@@ -105,7 +107,8 @@ public class Convert {
    *
    * @return the Jackson equivalent
    */
-  public static JsonNode toJackson(JsonNodeCreator nodeCreator, JsonValue value) {
+  @Nullable
+  public static JsonNode toJackson(@Nonnull JsonNodeCreator nodeCreator, @Nullable JsonValue value) {
     if (value == null) {
       return null;
     }
@@ -128,7 +131,8 @@ public class Convert {
    *
    * @return the Jackson equivalent
    */
-  public static JsonNode toJackson(JsonValue value) {
+  @Nullable
+  public static JsonNode toJackson(@Nullable JsonValue value) {
     return toJackson(new JsonNodeFactory(false), value);
   }
 
@@ -140,7 +144,8 @@ public class Convert {
    *
    * @return the Jackson equivalent
    */
-  public static ArrayNode toJackson(JsonArray value) {
+  @Nullable
+  public static ArrayNode toJackson(@Nullable JsonArray value) {
     return (ArrayNode) toJackson(new JsonNodeFactory(false), value);
   }
 
@@ -152,7 +157,8 @@ public class Convert {
    *
    * @return the Jackson equivalent
    */
-  public static ObjectNode toJackson(JsonObject value) {
+  @Nullable
+  public static ObjectNode toJackson(@Nullable JsonObject value) {
     return (ObjectNode) toJackson(new JsonNodeFactory(false), value);
   }
 
@@ -166,7 +172,8 @@ public class Convert {
    * @return the Jackson equivalent
    */
   @SuppressWarnings("unchecked")
-  public static <T extends ContainerNode<T>> ContainerNode<T> toJackson(JsonStructure value) {
+  @Nullable
+  public static <T extends ContainerNode<T>> ContainerNode<T> toJackson(@Nullable JsonStructure value) {
     return (ContainerNode<T>) toJackson(new JsonNodeFactory(false), value);
   }
 
@@ -178,7 +185,8 @@ public class Convert {
    *
    * @return the equivalent JsonStructure
    */
-  public static JsonStructure toJson(ContainerNode<?> node) {
+  @Nonnull
+  public static JsonStructure toJson(@Nonnull ContainerNode<?> node) {
     return (JsonStructure) toJson((JsonNode) node);
   }
 
@@ -190,7 +198,8 @@ public class Convert {
    *
    * @return the equivalent JsonStructure
    */
-  public static JsonObject toJson(ObjectNode node) {
+  @Nonnull
+  public static JsonObject toJson(@Nonnull ObjectNode node) {
     return (JsonObject) toJson((JsonNode) node);
   }
 
@@ -202,7 +211,8 @@ public class Convert {
    *
    * @return the equivalent JsonStructure
    */
-  public static JsonArray toJson(ArrayNode node) {
+  @Nonnull
+  public static JsonArray toJson(@Nonnull ArrayNode node) {
     return (JsonArray) toJson((JsonNode) node);
   }
 
@@ -214,7 +224,8 @@ public class Convert {
    *
    * @return the equivalent JsonValue
    */
-  public static JsonValue toJson(JsonNode node) {
+  @Nonnull
+  public static JsonValue toJson(@Nonnull JsonNode node) {
     Function<JsonNode, JsonValue> converter = CONVERTERS.get(node.getNodeType());
     if (converter != null) {
       return converter.apply(node);

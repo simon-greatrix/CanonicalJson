@@ -29,6 +29,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.ListIterator;
 import java.util.Objects;
+import java.util.RandomAccess;
 import java.util.Set;
 import java.util.Spliterator;
 import java.util.function.Consumer;
@@ -90,7 +91,7 @@ import java.util.stream.Stream;
  * call {@link #getInt(int)} and the element contains the Long value 1L&lt;&lt;50, then the call returns the value of Integer.MAX_VALUE, as would be expected
  * for a narrowing primitive conversion, rather than throwing a <code>IncorrectTypeException</code>.
  */
-public class CJArray implements JsonArray, CJStructure, Canonical {
+public class CJArray implements JsonArray, RandomAccess, CJStructure, Canonical {
 
   /** An unmodifiable empty object. */
   public static final CJArray EMPTY = new CJArray().unmodifiable();
@@ -841,7 +842,7 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    *
    * @return the double, or the default
    */
-  public double getDouble(int index, IntToDoubleFunction defaultValue) {
+  public double getDouble(int index, @Nonnull IntToDoubleFunction defaultValue) {
     Double n = optDouble(index);
     return (n != null) ? n : defaultValue.applyAsDouble(index);
   }
@@ -972,7 +973,7 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    *
    * @return the long, or the default
    */
-  public long getLong(int index, IntToLongFunction defaultValue) {
+  public long getLong(int index, @Nonnull IntToLongFunction defaultValue) {
     Number n = optional(Number.class, index);
     return (n != null) ? n.longValue() : defaultValue.applyAsLong(index);
   }
@@ -1013,7 +1014,8 @@ public class CJArray implements JsonArray, CJStructure, Canonical {
    *
    * @return the object, or the default
    */
-  public CJObject getObject(int index, IntFunction<JsonObject> defaultValue) {
+  @Nullable
+  public CJObject getObject(int index, @Nonnull IntFunction<JsonObject> defaultValue) {
     IntFunction<CJObject> defaultObject = x -> {
       JsonObject object = defaultValue.apply(x);
       return object != null ? CJObject.asObject(object) : null;

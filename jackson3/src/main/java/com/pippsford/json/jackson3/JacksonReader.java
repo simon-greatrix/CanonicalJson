@@ -9,6 +9,8 @@ import com.pippsford.json.primitive.CJNull;
 import com.pippsford.json.primitive.CJString;
 import com.pippsford.json.primitive.CJTrue;
 import com.pippsford.json.primitive.numbers.CJNumber;
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import jakarta.json.JsonArray;
 import jakarta.json.JsonException;
 import jakarta.json.JsonObject;
@@ -76,7 +78,7 @@ public class JacksonReader implements JsonReader {
    *
    * @param jsonParser Jackson parser to read from
    */
-  public JacksonReader(JsonParser jsonParser) {
+  public JacksonReader(@Nullable JsonParser jsonParser) {
     this.jsonParser = jsonParser;
   }
 
@@ -87,7 +89,7 @@ public class JacksonReader implements JsonReader {
    * @param context  the current read context
    * @param treeNode Jackson Tree Node to read from
    */
-  public JacksonReader(ObjectReadContext context, TreeNode treeNode) {
+  public JacksonReader(@Nonnull ObjectReadContext context, @Nonnull TreeNode treeNode) {
     jsonParser = treeNode.traverse(context);
   }
 
@@ -183,6 +185,7 @@ public class JacksonReader implements JsonReader {
 
 
   @Override
+  @Nonnull
   public JsonStructure read() {
     checkUsed();
     try {
@@ -203,6 +206,7 @@ public class JacksonReader implements JsonReader {
 
 
   @Override
+  @Nonnull
   public JsonArray readArray() {
     checkUsed();
     try {
@@ -220,6 +224,7 @@ public class JacksonReader implements JsonReader {
 
 
   @Override
+  @Nonnull
   public JsonObject readObject() {
     checkUsed();
     try {
@@ -237,6 +242,7 @@ public class JacksonReader implements JsonReader {
 
 
   @Override
+  @Nonnull
   public JsonValue readValue() {
     checkUsed();
     try {

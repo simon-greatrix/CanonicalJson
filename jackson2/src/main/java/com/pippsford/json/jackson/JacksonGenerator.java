@@ -1,5 +1,7 @@
 package com.pippsford.json.jackson;
 
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import java.io.IOException;
 import java.util.Map.Entry;
 import jakarta.json.JsonArray;
@@ -29,7 +31,7 @@ public class JacksonGenerator {
    *
    * @param jsonGenerator the Jackson generator to use
    */
-  public JacksonGenerator(JsonGenerator jsonGenerator) {
+  public JacksonGenerator(@Nonnull JsonGenerator jsonGenerator) {
     this.jsonGenerator = jsonGenerator;
   }
 
@@ -53,7 +55,7 @@ public class JacksonGenerator {
    *
    * @throws IOException if the write fails
    */
-  public void generate(JsonValue jsonValue) throws IOException {
+  public void generate(@Nullable JsonValue jsonValue) throws IOException {
     if (jsonValue == null) {
       jsonGenerator.writeNull();
       return;

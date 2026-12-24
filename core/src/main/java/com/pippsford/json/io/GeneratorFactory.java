@@ -44,7 +44,7 @@ public class GeneratorFactory implements JsonGeneratorFactory {
    *
    * @param config the configuration
    */
-  public GeneratorFactory(Map<String, ?> config) {
+  public GeneratorFactory(@Nullable Map<String, ?> config) {
     if (config == null) {
       return;
     }

@@ -19,7 +19,7 @@ public abstract class GeneratorContext {
    *
    * @param parent the parent
    */
-  protected GeneratorContext(GeneratorContext parent) {
+  protected GeneratorContext(@Nullable GeneratorContext parent) {
     this.parent = parent;
   }
 

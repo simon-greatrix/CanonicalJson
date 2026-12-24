@@ -48,28 +48,32 @@ public class PatchBuilder implements JsonPatchBuilder, Iterable<PatchOperation> 
 
 
   @Override
-  public PatchBuilder add(String path, JsonValue value) {
+  @Nonnull
+  public PatchBuilder add(@Nonnull String path, @Nonnull JsonValue value) {
     operationList.add(new Add(path, value));
     return this;
   }
 
 
   @Override
-  public PatchBuilder add(String path, String value) {
+  @Nonnull
+  public PatchBuilder add(@Nonnull String path, @Nonnull String value) {
     operationList.add(new Add(path, CJString.create(value)));
     return this;
   }
 
 
   @Override
-  public PatchBuilder add(String path, int value) {
+  @Nonnull
+  public PatchBuilder add(@Nonnull String path, int value) {
     operationList.add(new Add(path, CJNumber.create(value)));
     return this;
   }
 
 
   @Override
-  public PatchBuilder add(String path, boolean value) {
+  @Nonnull
+  public PatchBuilder add(@Nonnull String path, boolean value) {
     operationList.add(new Add(path, value ? CJTrue.TRUE : CJFalse.FALSE));
     return this;
   }
@@ -81,19 +85,21 @@ public class PatchBuilder implements JsonPatchBuilder, Iterable<PatchOperation> 
    * @param index     where to add the operation
    * @param operation the operation to add
    */
-  public void addOperation(int index, PatchOperation operation) {
+  public void addOperation(int index, @Nonnull PatchOperation operation) {
     operationList.add(index, operation);
   }
 
 
   @Override
+  @Nonnull
   public Patch build() {
     return new Patch(operationList);
   }
 
 
   @Override
-  public PatchBuilder copy(String path, String from) {
+  @Nonnull
+  public PatchBuilder copy(@Nonnull String path, @Nonnull String from) {
     operationList.add(new Copy(path, from));
     return this;
   }
@@ -107,6 +113,7 @@ public class PatchBuilder implements JsonPatchBuilder, Iterable<PatchOperation> 
    *
    * @return the builder
    */
+  @Nonnull
   public PatchBuilder digest(@Nonnull String path, @Nullable JsonValue value) {
     return digest(path, Test.DEFAULT_DIGEST, value);
   }
@@ -121,6 +128,7 @@ public class PatchBuilder implements JsonPatchBuilder, Iterable<PatchOperation> 
    *
    * @return the builder
    */
+  @Nonnull
   public PatchBuilder digest(@Nonnull String path, @Nullable String algorithm, @Nullable JsonValue value) {
     operationList.add(Test.testDigest(PointerFactory.create(path), algorithm, value));
     return this;
@@ -149,7 +157,7 @@ public class PatchBuilder implements JsonPatchBuilder, Iterable<PatchOperation> 
 
   @Override
   @Nonnull
-  public PatchBuilder move(String path, String from) {
+  public PatchBuilder move(@Nonnull String path, @Nonnull String from) {
     operationList.add(new Move(path, from));
     return this;
   }
@@ -157,7 +165,7 @@ public class PatchBuilder implements JsonPatchBuilder, Iterable<PatchOperation> 
 
   @Override
   @Nonnull
-  public PatchBuilder remove(String path) {
+  public PatchBuilder remove(@Nonnull String path) {
     operationList.add(new Remove(path));
     return this;
   }
@@ -175,7 +183,7 @@ public class PatchBuilder implements JsonPatchBuilder, Iterable<PatchOperation> 
 
   @Override
   @Nonnull
-  public PatchBuilder replace(String path, JsonValue value) {
+  public PatchBuilder replace(@Nonnull String path, @Nonnull JsonValue value) {
     operationList.add(new Replace(path, value));
     return this;
   }
@@ -183,7 +191,7 @@ public class PatchBuilder implements JsonPatchBuilder, Iterable<PatchOperation> 
 
   @Override
   @Nonnull
-  public PatchBuilder replace(String path, String value) {
+  public PatchBuilder replace(@Nonnull String path, @Nonnull String value) {
     operationList.add(new Replace(path, CJString.create(value)));
     return this;
   }
@@ -191,7 +199,7 @@ public class PatchBuilder implements JsonPatchBuilder, Iterable<PatchOperation> 
 
   @Override
   @Nonnull
-  public PatchBuilder replace(String path, int value) {
+  public PatchBuilder replace(@Nonnull String path, int value) {
     operationList.add(new Replace(path, CJNumber.create(value)));
     return this;
   }
@@ -199,7 +207,7 @@ public class PatchBuilder implements JsonPatchBuilder, Iterable<PatchOperation> 
 
   @Override
   @Nonnull
-  public PatchBuilder replace(String path, boolean value) {
+  public PatchBuilder replace(@Nonnull String path, boolean value) {
     operationList.add(new Replace(path, value ? CJTrue.TRUE : CJFalse.FALSE));
     return this;
   }

@@ -11,6 +11,7 @@ import com.pippsford.json.primitive.CJTrue;
 import com.pippsford.json.primitive.numbers.CJNumber;
 import com.pippsford.json.primitive.numbers.NumberParser;
 import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import jakarta.json.JsonConfig.KeyStrategy;
 import jakarta.json.JsonValue;
 import jakarta.json.JsonValue.ValueType;
@@ -71,6 +72,7 @@ public class Parser extends BaseIterator<JsonParser.Event> implements CJParser {
    *
    * @return a representation
    */
+  @Nonnull
   public static String safe(int r) {
     if (r == -1) {
       return "EOF";
@@ -503,6 +505,7 @@ public class Parser extends BaseIterator<JsonParser.Event> implements CJParser {
    *
    * @return the last event
    */
+  @Nullable
   public Event getLastEvent() {
     return lastEvent;
   }

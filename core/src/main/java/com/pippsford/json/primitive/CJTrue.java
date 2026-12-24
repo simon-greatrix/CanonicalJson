@@ -2,6 +2,7 @@ package com.pippsford.json.primitive;
 
 import com.pippsford.json.Canonical;
 import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import jakarta.json.JsonValue;
 import java.io.IOException;
 import java.io.Serial;
@@ -24,7 +25,8 @@ public class CJTrue extends CJBase implements CJBoolean {
    *
    * @return the corresponding JSON value
    */
-  public static Canonical valueOf(Boolean value) {
+  @Nonnull
+  public static Canonical valueOf(@Nullable Boolean value) {
     if (value == null) {
       return CJNull.NULL;
     }
@@ -45,13 +47,15 @@ public class CJTrue extends CJBase implements CJBoolean {
 
 
   @Override
-  @Nonnull public Boolean getValue() {
+  @Nonnull
+  public Boolean getValue() {
     return Boolean.TRUE;
   }
 
 
   @Override
-  @Nonnull public ValueType getValueType() {
+  @Nonnull
+  public ValueType getValueType() {
     return ValueType.TRUE;
   }
 

@@ -27,7 +27,7 @@ public class Input {
    *
    * @param reader the reader
    */
-  public Input(Reader reader) {
+  public Input(@Nonnull Reader reader) {
     this.reader = reader;
   }
 

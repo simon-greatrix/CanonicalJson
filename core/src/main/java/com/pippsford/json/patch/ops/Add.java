@@ -26,7 +26,7 @@ public class Add extends PatchOperation {
    */
   public Add(
       @Nonnull String path,
-      JsonValue value
+      @Nonnull JsonValue value
   ) {
     super(path);
     this.value = value;
@@ -79,6 +79,7 @@ public class Add extends PatchOperation {
    *
    * @return the value
    */
+  @Nonnull
   public JsonValue getValue() {
     return value;
   }

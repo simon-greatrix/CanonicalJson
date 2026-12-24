@@ -398,7 +398,7 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
   private record MyValues(Collection<Canonical> me) implements Collection<JsonValue> {
 
 
-    public boolean add(JsonValue value) {
+    public boolean add(@Nullable JsonValue value) {
       throw new UnsupportedOperationException("Add is not supported on a Java Map's values collection");
     }
 
@@ -1676,6 +1676,7 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @return the canonical JSON value, or null if there is no such mapping
    */
+  @Nullable
   public Canonical optCanonical(@Nonnull String name) {
     return get(name);
   }
@@ -1732,6 +1733,7 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @return the value
    */
+  @Nullable
   public JsonValue optJsonValue(@Nonnull String key) {
     return get(key);
   }
@@ -1877,9 +1879,12 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    * Put a null value into this.
    *
    * @param key the key
+   *
+   * @return the old value, if any
    */
-  public void put(@Nonnull String key) {
-    put(key, CJNull.NULL);
+  @Nullable
+  public Canonical put(@Nonnull String key) {
+    return put(key, CJNull.NULL);
   }
 
 
@@ -1891,6 +1896,7 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @return the old value
    */
+  @Nullable
   public JsonValue put(@Nonnull String key, @Nullable Boolean value) {
     if (value != null) {
       return put(key, value ? CJTrue.TRUE : CJFalse.FALSE);
@@ -1904,13 +1910,15 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @param key   the key
    * @param value the value
+   *
+   * @return the old value, if any
    */
-  public void put(@Nonnull String key, @Nullable CJArray value) {
+  @Nullable
+  public Canonical put(@Nonnull String key, @Nullable CJArray value) {
     if (value != null) {
-      put(key, (Canonical) value);
-    } else {
-      put(key, CJNull.NULL);
+      return put(key, (Canonical) value);
     }
+    return put(key, CJNull.NULL);
   }
 
 
@@ -1919,13 +1927,15 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @param key   the key
    * @param value the value
+   *
+   * @return the old value, if any
    */
-  public void put(@Nonnull String key, @Nullable CJObject value) {
+  @Nullable
+  public Canonical put(@Nonnull String key, @Nullable CJObject value) {
     if (value != null) {
-      put(key, (Canonical) value);
-    } else {
-      put(key, CJNull.NULL);
+      return put(key, (Canonical) value);
     }
+    return put(key, CJNull.NULL);
   }
 
 
@@ -1934,13 +1944,14 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @param key   the key
    * @param value the value
+   *
+   * @return the old value, if any
    */
-  public void put(@Nonnull String key, @Nullable Number value) {
+  public Canonical put(@Nonnull String key, @Nullable Number value) {
     if (value != null) {
-      put(key, CJNumber.cast(value));
-    } else {
-      put(key, CJNull.NULL);
+      return put(key, CJNumber.cast(value));
     }
+    return put(key, CJNull.NULL);
   }
 
 
@@ -1949,13 +1960,15 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    *
    * @param key   the key
    * @param value the value
+   *
+   * @return the old value, if any
    */
-  public void put(@Nonnull String key, @Nullable String value) {
+  @Nullable
+  public Canonical put(@Nonnull String key, @Nullable String value) {
     if (value != null) {
-      put(key, CJString.create(value));
-    } else {
-      put(key, CJNull.NULL);
+      return put(key, CJString.create(value));
     }
+    return put(key, CJNull.NULL);
   }
 
 
@@ -2041,12 +2054,16 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    * Remove a null from this.
    *
    * @param key the key to remove, if it is null
+   *
+   * @return true if an entry was removed
    */
-  public void removeNull(@Nonnull String key) {
+  public boolean removeNull(@Nonnull String key) {
     Canonical canonical = get(key);
     if (canonical != null && canonical.getValueType() == ValueType.NULL) {
       remove(key);
+      return true;
     }
+    return false;
   }
 
 

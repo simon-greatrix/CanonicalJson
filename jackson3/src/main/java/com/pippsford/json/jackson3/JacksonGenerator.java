@@ -1,5 +1,7 @@
 package com.pippsford.json.jackson3;
 
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import java.util.Map.Entry;
 
 import com.pippsford.json.exception.NonFiniteNumberException;
@@ -26,7 +28,7 @@ public class JacksonGenerator {
    *
    * @param jsonGenerator the Jackson generator to use
    */
-  public JacksonGenerator(JsonGenerator jsonGenerator) {
+  public JacksonGenerator(@Nonnull JsonGenerator jsonGenerator) {
     this.jsonGenerator = jsonGenerator;
   }
 
@@ -44,7 +46,7 @@ public class JacksonGenerator {
    *
    * @param jsonValue the value
    */
-  public void generate(JsonValue jsonValue) {
+  public void generate(@Nullable JsonValue jsonValue) {
     if (jsonValue == null) {
       jsonGenerator.writeNull();
       return;
