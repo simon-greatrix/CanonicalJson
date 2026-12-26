@@ -1,7 +1,9 @@
 package com.pippsford.json.pointer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import jakarta.json.JsonObject;
 
@@ -66,6 +68,53 @@ public class PointerTest {
     assertEquals(Canonical.create(6), PointerFactory.create("/k\"l").getValue(exampleObject));
     assertEquals(Canonical.create(7), PointerFactory.create("/ ").getValue(exampleObject));
     assertEquals(Canonical.create(8), PointerFactory.create("/m~0n").getValue(exampleObject));
+  }
+
+
+  private static boolean isProperPrefix(String prefix, String path) {
+    return PointerFactory.create(prefix).isProperPrefixOf(PointerFactory.create(path));
+  }
+
+
+  @Test
+  public void properPrefix() {
+    // Descendants
+    assertTrue(isProperPrefix("/a", "/a/b"));
+    assertTrue(isProperPrefix("/a", "/a/b/c"));
+    assertTrue(isProperPrefix("/a", "/a/0"));
+    assertTrue(isProperPrefix("/a", "/a/-"));
+    assertTrue(isProperPrefix("/a/0", "/a/0/b"));
+    assertTrue(isProperPrefix("/a/-", "/a/-/b"));
+    // The empty key is a real key
+    assertTrue(isProperPrefix("/", "//"));
+    assertTrue(isProperPrefix("/a", "/a/"));
+    // The root is a proper prefix of everything except itself
+    assertTrue(isProperPrefix("", "/"));
+    assertTrue(isProperPrefix("", "/a"));
+    assertTrue(isProperPrefix("", "/a/b"));
+  }
+
+
+  @Test
+  public void notProperPrefix() {
+    // A pointer is not a proper prefix of itself
+    assertFalse(isProperPrefix("", ""));
+    assertFalse(isProperPrefix("/", "/"));
+    assertFalse(isProperPrefix("/a", "/a"));
+    assertFalse(isProperPrefix("/a/0", "/a/0"));
+    // Ancestors and siblings
+    assertFalse(isProperPrefix("/a/b", "/a"));
+    assertFalse(isProperPrefix("/a", ""));
+    assertFalse(isProperPrefix("/a", "/b"));
+    // Textual prefix, but not a reference token prefix
+    assertFalse(isProperPrefix("/a", "/ab"));
+    assertFalse(isProperPrefix("/a", "/a~1b"));
+    assertFalse(isProperPrefix("/a", "/a~0"));
+    assertFalse(isProperPrefix("/1", "/10"));
+    assertFalse(isProperPrefix("/", "/a"));
+    // '-' is not a wildcard
+    assertFalse(isProperPrefix("/a/-", "/a/5/b"));
+    assertFalse(isProperPrefix("/a/5", "/a/-/b"));
   }
 
 }

@@ -2,6 +2,7 @@ package com.pippsford.json.patch.ops;
 
 import com.pippsford.json.CJObject;
 import com.pippsford.json.builder.ObjectBuilder;
+import com.pippsford.json.exception.InvalidPatchException;
 import com.pippsford.json.patch.PatchOperation;
 import com.pippsford.json.pointer.JsonExtendedPointer;
 import com.pippsford.json.pointer.PointerFactory;
@@ -35,6 +36,7 @@ public class Move extends PatchOperation {
     super(path);
     this.from = from;
     fromPointer = PointerFactory.create(from);
+    checkNotMovingIntoChild();
   }
 
 
@@ -47,6 +49,7 @@ public class Move extends PatchOperation {
     super(object);
     from = object.getString("from");
     fromPointer = PointerFactory.create(from);
+    checkNotMovingIntoChild();
   }
 
 
@@ -56,6 +59,18 @@ public class Move extends PatchOperation {
     JsonValue value = fromPointer.getValue(target);
     target = fromPointer.remove(target);
     return pointer.add(target, value);
+  }
+
+
+  /**
+   * RFC 6902 section 4.4: The "from" location MUST NOT be a proper prefix of the "path" location; i.e., a location cannot be moved into one of its children.
+   *
+   * @throws InvalidPatchException if the "from" location is a proper prefix of the "path" location
+   */
+  private void checkNotMovingIntoChild() {
+    if (fromPointer.isProperPrefixOf(pointer)) {
+      throw new InvalidPatchException("Cannot move a location into one of its children. From \"" + from + "\" to \"" + getPath() + "\"");
+    }
   }
 
 
@@ -80,7 +95,8 @@ public class Move extends PatchOperation {
    *
    * @return the "from" path
    */
-  @Nonnull public String getFrom() {
+  @Nonnull
+  public String getFrom() {
     return from;
   }
 
@@ -90,7 +106,8 @@ public class Move extends PatchOperation {
    *
    * @return the "from" pointer
    */
-  @Nonnull public JsonExtendedPointer getFromPointer() {
+  @Nonnull
+  public JsonExtendedPointer getFromPointer() {
     return fromPointer;
   }
 

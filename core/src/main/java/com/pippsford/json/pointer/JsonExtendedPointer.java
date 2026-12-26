@@ -57,14 +57,35 @@ public interface JsonExtendedPointer extends JsonPointer {
 
 
   /**
-   * Checks if this pointer points at a parent structure of whatever the other pointer points at. The '-' end-of-array marker is treated as a wildcard in this
-   * which matches any array index. Hence, "/a/-/b" contains "/a/5/b".
+   * Checks if this pointer points at the same location as, or an ancestor of, whatever the other pointer points at. Note that a pointer is considered to be
+   * the parent of itself, and that the root pointer is the parent of every pointer.
+   *
+   * <p>As an extension to RFC 6901, the '-' end-of-array marker is treated as a wildcard which matches any array index. Hence, "/a/-/b" is a parent of
+   * "/a/5/b", and "/a/-" is a parent of "/a/5". This is intended for use with pointer trees where "-" means "every element of the array". Note that if the
+   * pointer is applied to an object, a '-' token is simply the key "-", so this wildcard matching may report a relationship that does not hold for a
+   * particular document. For a strict, RFC-literal test, use {@link #isProperPrefixOf(JsonExtendedPointer)}.</p>
    *
    * @param other the other pointer to compare to this
    *
-   * @return true if this is the parent of the other pointer
+   * @return true if this is the same as, or an ancestor of, the other pointer
    */
   boolean isParentOf(@Nonnull JsonExtendedPointer other);
+
+
+  /**
+   * Checks if this pointer is a proper prefix of the other pointer. That is, the other pointer references a strict descendant of the location this pointer
+   * references. A pointer is not a proper prefix of itself. No special treatment is given to the '-' token, which only matches itself.
+   *
+   * <p>This is the test required by RFC 6902 for the "move" operation: the "from" location must not be a proper prefix of the "path" location.</p>
+   *
+   * @param other the other pointer to compare to this
+   *
+   * @return true if this is a proper prefix of the other pointer
+   */
+  default boolean isProperPrefixOf(@Nonnull JsonExtendedPointer other) {
+    // RFC 6901 escaping is unambiguous, so equal reference tokens always have the same textual representation.
+    return other.getPath().startsWith(getPath() + "/");
+  }
 
 
   /**

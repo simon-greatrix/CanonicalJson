@@ -1,6 +1,7 @@
 package com.pippsford.json.patch.ops;
 
 import com.pippsford.json.CJObject;
+import com.pippsford.json.Canonical;
 import com.pippsford.json.builder.ObjectBuilder;
 import com.pippsford.json.patch.PatchOperation;
 import com.pippsford.json.pointer.JsonExtendedPointer;
@@ -54,7 +55,7 @@ public class Copy extends PatchOperation {
   @Override
   public <T extends JsonStructure> T apply(@Nonnull T target) {
     JsonValue value = fromPointer.getValue(target);
-    return pointer.add(target, value);
+    return pointer.add(target, Canonical.create(value));
   }
 
 
