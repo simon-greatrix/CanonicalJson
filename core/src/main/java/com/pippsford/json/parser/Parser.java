@@ -485,6 +485,7 @@ public class Parser extends BaseIterator<JsonParser.Event> implements CJParser {
     return iterator.asStream();
   }
 
+
   @Nonnull
   @Override
   public BigDecimal getBigDecimal() {

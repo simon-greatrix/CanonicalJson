@@ -55,7 +55,7 @@ public class CacheManager {
 
     // A user supplied cache factory might return null.
     ICache<K, V> cache = factory.create(name, maxSize);
-    return Objects.requireNonNullElseGet(cache,  NoCache::newInstance);
+    return Objects.requireNonNullElseGet(cache, NoCache::newInstance);
   }
 
 

@@ -27,97 +27,111 @@ public class ObjectBuilder implements JsonObjectBuilder, FormattedJson {
 
 
   @Override
-  @Nonnull public ObjectBuilder add(@Nonnull String name, @Nullable JsonValue value) {
+  @Nonnull
+  public ObjectBuilder add(@Nonnull String name, @Nullable JsonValue value) {
     object.put(name, value);
     return this;
   }
 
 
   @Override
-  @Nonnull public ObjectBuilder add(@Nonnull String name, @Nullable String value) {
+  @Nonnull
+  public ObjectBuilder add(@Nonnull String name, @Nullable String value) {
     object.put(name, value);
     return this;
   }
 
 
   @Override
-  @Nonnull public ObjectBuilder add(@Nonnull String name, @Nullable BigInteger value) {
+  @Nonnull
+  public ObjectBuilder add(@Nonnull String name, @Nullable BigInteger value) {
     object.put(name, value);
     return this;
   }
 
 
   @Override
-  @Nonnull public ObjectBuilder add(@Nonnull String name, @Nullable BigDecimal value) {
+  @Nonnull
+  public ObjectBuilder add(@Nonnull String name, @Nullable BigDecimal value) {
     object.put(name, value);
     return this;
   }
 
 
   @Override
-  @Nonnull public ObjectBuilder add(@Nonnull String name, int value) {
+  @Nonnull
+  public ObjectBuilder add(@Nonnull String name, int value) {
     object.put(name, value);
     return this;
   }
 
 
   @Override
-  @Nonnull public ObjectBuilder add(@Nonnull String name, long value) {
+  @Nonnull
+  public ObjectBuilder add(@Nonnull String name, long value) {
     object.put(name, value);
     return this;
   }
 
 
   @Override
-  @Nonnull public ObjectBuilder add(@Nonnull String name, double value) {
+  @Nonnull
+  public ObjectBuilder add(@Nonnull String name, double value) {
     object.put(name, value);
     return this;
   }
 
 
   @Override
-  @Nonnull public ObjectBuilder add(@Nonnull String name, boolean value) {
+  @Nonnull
+  public ObjectBuilder add(@Nonnull String name, boolean value) {
     object.put(name, value);
     return this;
   }
 
 
   @Override
-  @Nonnull public ObjectBuilder add(@Nonnull String name, @Nonnull JsonObjectBuilder builder) {
+  @Nonnull
+  public ObjectBuilder add(@Nonnull String name, @Nonnull JsonObjectBuilder builder) {
     object.put(name, builder.build());
     return this;
   }
 
 
   @Override
-  @Nonnull public ObjectBuilder add(@Nonnull String name, @Nonnull JsonArrayBuilder builder) {
+  @Nonnull
+  public ObjectBuilder add(@Nonnull String name, @Nonnull JsonArrayBuilder builder) {
     object.put(name, builder.build());
     return this;
   }
 
 
   @Override
-  @Nonnull public ObjectBuilder addAll(@Nonnull JsonObjectBuilder builder) {
+  @Nonnull
+  public ObjectBuilder addAll(@Nonnull JsonObjectBuilder builder) {
     object.putAll(builder.build());
     return this;
   }
 
 
   @Override
-  @Nonnull public ObjectBuilder addNull(@Nonnull String name) {
+  @Nonnull
+  public ObjectBuilder addNull(@Nonnull String name) {
     object.put(name);
     return this;
   }
 
 
   @Override
-  @Nonnull public CJObject build() {
+  @Nonnull
+  public CJObject build() {
     return object;
   }
 
 
   @Override
-  @Nonnull public ObjectBuilder remove(@Nonnull String name) {
+  @Nonnull
+  public ObjectBuilder remove(@Nonnull String name) {
     object.remove(name);
     return this;
   }

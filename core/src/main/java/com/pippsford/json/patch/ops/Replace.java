@@ -104,4 +104,11 @@ public class Replace extends PatchOperation {
         .build();
   }
 
+
+  @Nonnull
+  @Override
+  protected Replace withPath(@Nonnull String newPath) {
+    return new Replace(newPath, value);
+  }
+
 }

@@ -85,4 +85,11 @@ class TestDigest extends Test {
     builder.add("digest", getDigest());
   }
 
+
+  @Nonnull
+  @Override
+  protected TestDigest withPath(@Nonnull String newPath) {
+    return new TestDigest(newPath, algorithm, expected);
+  }
+
 }

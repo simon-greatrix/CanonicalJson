@@ -13,12 +13,12 @@ import java.util.Set;
  */
 public class MissingItemException extends NullPointerException {
 
+  private static final Set<ValueType> ALL = Collections.unmodifiableSet(EnumSet.allOf(ValueType.class));
+
   private static final String MESSAGE = "Item at %s was missing and should have had type %s";
 
   @Serial
   private static final long serialVersionUID = 1L;
-
-  private static final Set<ValueType> ALL = Collections.unmodifiableSet(EnumSet.allOf(ValueType.class));
 
   /** The expected types. */
   private final Set<ValueType> expected;

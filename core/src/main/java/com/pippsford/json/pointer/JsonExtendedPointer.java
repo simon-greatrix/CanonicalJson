@@ -23,6 +23,22 @@ public interface JsonExtendedPointer extends JsonPointer {
     FAIL
   }
 
+  /**
+   * Compare two pointer paths to ascertain if the {@code parent} path is a prefix or the same as the {@code child} path.
+   *
+   * @param parent    the parent path
+   * @param child     the child path
+   * @param allowSame if true match if child and path are identical
+   *
+   * @return true if {@code parent} is a prefix of {@code child}
+   */
+  static boolean isPrefixOf(@Nonnull String parent, @Nonnull String child, boolean allowSame) {
+    if (allowSame && parent.equals(child)) {
+      return true;
+    }
+    // RFC 6901 escaping is unambiguous, so equal reference tokens always have the same textual representation.
+    return child.startsWith(parent + "/");
+  }
 
   /**
    * If the source contains a value for this pointer, copy it into the target. Existing sub-structures are over-written, not combined. Any required parent
@@ -37,7 +53,6 @@ public interface JsonExtendedPointer extends JsonPointer {
   @Nonnull
   <T extends JsonStructure> T copy(@Nonnull T source, @Nullable T target);
 
-
   /**
    * Get the path representing this JsonPointer.
    *
@@ -46,7 +61,6 @@ public interface JsonExtendedPointer extends JsonPointer {
   @Nonnull
   String getPath();
 
-
   /**
    * Get the root path element. The empty path has no root element.
    *
@@ -54,7 +68,6 @@ public interface JsonExtendedPointer extends JsonPointer {
    */
   @Nullable
   PathElement getPathElement();
-
 
   /**
    * Checks if this pointer points at the same location as, or an ancestor of, whatever the other pointer points at. Note that a pointer is considered to be
@@ -71,7 +84,6 @@ public interface JsonExtendedPointer extends JsonPointer {
    */
   boolean isParentOf(@Nonnull JsonExtendedPointer other);
 
-
   /**
    * Checks if this pointer is a proper prefix of the other pointer. That is, the other pointer references a strict descendant of the location this pointer
    * references. A pointer is not a proper prefix of itself. No special treatment is given to the '-' token, which only matches itself.
@@ -83,10 +95,8 @@ public interface JsonExtendedPointer extends JsonPointer {
    * @return true if this is a proper prefix of the other pointer
    */
   default boolean isProperPrefixOf(@Nonnull JsonExtendedPointer other) {
-    // RFC 6901 escaping is unambiguous, so equal reference tokens always have the same textual representation.
-    return other.getPath().startsWith(getPath() + "/");
+    return isPrefixOf(getPath(), other.getPath(), false);
   }
-
 
   /**
    * Returns the value at the referenced location in the specified {@code target}, or null if there is no such value.

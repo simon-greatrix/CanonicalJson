@@ -73,6 +73,37 @@ public abstract class PatchOperation implements FormattedJson {
   }
 
 
+  /**
+   * Rebase a single path. If the path is equal to, or a descendant of, {@code oldBase}, the {@code oldBase} prefix is replaced with {@code newBase}.
+   * Otherwise, the path is returned unchanged. The '-' token is treated literally.
+   *
+   * @param path    the path to rebase
+   * @param oldBase the base to replace
+   * @param newBase the replacement base
+   *
+   * @return the rebased path
+   * @throws IllegalArgumentException if either base is not a valid pointer path
+   */
+  @Nonnull
+  protected static String rebasePath(@Nonnull String path, @Nonnull String oldBase, @Nonnull String newBase) {
+    PointerFactory.checkValidPath(oldBase);
+    PointerFactory.checkValidPath(newBase);
+
+    // avoid unnecessary work
+    if (oldBase.equals(newBase)) {
+      return path;
+    }
+
+    if (JsonExtendedPointer.isPrefixOf(oldBase, path, true)) {
+      // Path is changed
+      return newBase + path.substring(oldBase.length());
+    }
+
+    // Path is not changed
+    return path;
+  }
+
+
   /** The pointer to the target. */
   protected final JsonExtendedPointer pointer;
 
@@ -185,6 +216,28 @@ public abstract class PatchOperation implements FormattedJson {
 
 
   /**
+   * Create a copy of this operation that applies at a different location. Every path in this operation that is equal to, or a descendant of,
+   * {@code oldBase} has that prefix replaced with {@code newBase}. Paths not under {@code oldBase} are left unchanged. If no path changes, this instance is
+   * returned.
+   *
+   * <p>The comparison is by reference token, so "/a" is a base for "/a/b" but not for "/ab". The '-' token is treated literally as it may be an object
+   * key.</p>
+   *
+   * @param oldBase the base to replace
+   * @param newBase the replacement base
+   *
+   * @return the rebased operation, or this if it is unchanged
+   * @throws IllegalArgumentException if either base is not a valid pointer path
+   * @throws InvalidPatchException    if the rebased operation would be invalid
+   */
+  @Nonnull
+  public PatchOperation rebase(@Nonnull String oldBase, @Nonnull String newBase) {
+    String newPath = rebasePath(path, oldBase, newBase);
+    return newPath.equals(path) ? this : withPath(newPath);
+  }
+
+
+  /**
    * Output this operation as a JSON object in canonical form.
    *
    * @return the JSON object that specifies this operation
@@ -219,5 +272,16 @@ public abstract class PatchOperation implements FormattedJson {
   public String toString() {
     return toJsonObject().toString();
   }
+
+
+  /**
+   * Create a copy of this operation with a different path. All other properties of the operation are unchanged.
+   *
+   * @param newPath the new path
+   *
+   * @return the new operation
+   */
+  @Nonnull
+  protected abstract PatchOperation withPath(@Nonnull String newPath);
 
 }

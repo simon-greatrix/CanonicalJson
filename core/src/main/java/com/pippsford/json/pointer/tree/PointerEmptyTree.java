@@ -39,7 +39,8 @@ public class PointerEmptyTree implements PointerTree {
 
 
   @Override
-  @Nonnull public List<JsonExtendedPointer> getPointers() {
+  @Nonnull
+  public List<JsonExtendedPointer> getPointers() {
     return Collections.emptyList();
   }
 

@@ -76,4 +76,11 @@ class TestValue extends Test {
     builder.add("value", getValue());
   }
 
+
+  @Nonnull
+  @Override
+  protected TestValue withPath(@Nonnull String newPath) {
+    return new TestValue(newPath, value);
+  }
+
 }

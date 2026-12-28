@@ -10,6 +10,20 @@ import jakarta.annotation.Nonnull;
 public class PointerFactory {
 
   /**
+   * Check the validity of a path as {@link #isValidPath(String)} and reject invalid paths with an Exception.
+   *
+   * @param path the path to check
+   *
+   * @throws IllegalArgumentException if the path is invalid.
+   */
+  public static void checkValidPath(@Nonnull String path) {
+    if (!isValidPath(path)) {
+      throw new IllegalArgumentException("Pointer must start with '/'");
+    }
+  }
+
+
+  /**
    * Create a pointer from the provided path.
    *
    * @param path the path
@@ -69,6 +83,18 @@ public class PointerFactory {
       }
     }
     return true;
+  }
+
+
+  /**
+   * Check the validity of a path. A valid path is either the empty string, or starts with a '/'.
+   *
+   * @param path the path to check
+   *
+   * @return true if the path is valid.
+   */
+  public static boolean isValidPath(@Nonnull String path) {
+    return path.isEmpty() || path.charAt(0) == '/';
   }
 
 

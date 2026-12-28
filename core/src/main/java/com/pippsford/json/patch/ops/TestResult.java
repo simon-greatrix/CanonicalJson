@@ -76,4 +76,11 @@ class TestResult extends Test {
     builder.add("resultOfAdd", resultOfAdd.name());
   }
 
+
+  @Nonnull
+  @Override
+  protected TestResult withPath(@Nonnull String newPath) {
+    return new TestResult(newPath, resultOfAdd);
+  }
+
 }

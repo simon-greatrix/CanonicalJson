@@ -18,6 +18,7 @@ public class CJJson extends CJBase {
   /** The value type represented by this JSON fragment. */
   private final ValueType valueType;
 
+
   /**
    * New instance.
    *
@@ -27,6 +28,7 @@ public class CJJson extends CJBase {
     json = Canonical.toCanonicalString(canonical);
     valueType = canonical != null ? canonical.getValueType() : ValueType.NULL;
   }
+
 
   /**
    * New instance.

@@ -15,6 +15,7 @@ import com.pippsford.json.primitive.numbers.CJNumber;
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import jakarta.json.JsonArray;
+import jakarta.json.JsonPatch;
 import jakarta.json.JsonPatchBuilder;
 import jakarta.json.JsonValue;
 import java.util.ArrayList;
@@ -90,6 +91,11 @@ public class PatchBuilder implements JsonPatchBuilder, Iterable<PatchOperation> 
   }
 
 
+  /**
+   * {@inheritDoc}
+   *
+   * <p>NOTE: The builder remains usable after calling this method. Further modifications are not reflected in the built Patch..</p>
+   */
   @Override
   @Nonnull
   public Patch build() {
@@ -145,6 +151,46 @@ public class PatchBuilder implements JsonPatchBuilder, Iterable<PatchOperation> 
   @Nonnull
   public PatchOperation getOperation(int index) {
     return operationList.get(index);
+  }
+
+
+  /**
+   * Include an existing patch into this one.
+   *
+   * @param jsonPatch the patch to include
+   *
+   * @return this
+   */
+  @Nonnull
+  public PatchBuilder include(@Nonnull JsonPatch jsonPatch) {
+    return include("", jsonPatch);
+  }
+
+
+  /**
+   * Include an existing patch into this one, with all operations relocated to under the specified path.
+   *
+   * @param path      the path under which the patch is included.
+   * @param jsonPatch the patch to include
+   *
+   * @return this
+   */
+  @Nonnull
+  public PatchBuilder include(@Nonnull String path, @Nonnull JsonPatch jsonPatch) {
+    Patch patch;
+    if (jsonPatch instanceof Patch) {
+      patch = (Patch) jsonPatch;
+    } else {
+      patch = new Patch(jsonPatch.toJsonArray());
+    }
+
+    if (!path.isEmpty()) {
+      patch = patch.rebase("", path);
+    }
+
+    operationList.addAll(patch.getOperations());
+
+    return this;
   }
 
 

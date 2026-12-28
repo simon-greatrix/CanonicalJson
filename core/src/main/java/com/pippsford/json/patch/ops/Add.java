@@ -103,4 +103,11 @@ public class Add extends PatchOperation {
         .build();
   }
 
+
+  @Nonnull
+  @Override
+  protected Add withPath(@Nonnull String newPath) {
+    return new Add(newPath, value);
+  }
+
 }

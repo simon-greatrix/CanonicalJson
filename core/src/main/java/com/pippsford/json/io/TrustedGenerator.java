@@ -208,7 +208,8 @@ class TrustedGenerator implements Generator<TrustedGenerator> {
 
 
   @Override
-  @Nonnull public TrustedGenerator write(@Nullable Canonical value) {
+  @Nonnull
+  public TrustedGenerator write(@Nullable Canonical value) {
     if (value == null) {
       context.writeValue(CJNull.NULL);
     } else if (value instanceof CJBase) {
@@ -233,7 +234,8 @@ class TrustedGenerator implements Generator<TrustedGenerator> {
 
 
   @Override
-  @Nonnull public TrustedGenerator writeEnd() {
+  @Nonnull
+  public TrustedGenerator writeEnd() {
     context = context.writeEnd();
     return this;
   }
@@ -248,7 +250,8 @@ class TrustedGenerator implements Generator<TrustedGenerator> {
 
 
   @Override
-  @Nonnull public TrustedGenerator writeStartArray() {
+  @Nonnull
+  public TrustedGenerator writeStartArray() {
     context.prepareForValue();
     context = new ArrayContext(context);
     return this;
@@ -256,7 +259,8 @@ class TrustedGenerator implements Generator<TrustedGenerator> {
 
 
   @Override
-  @Nonnull  public TrustedGenerator writeStartObject() {
+  @Nonnull
+  public TrustedGenerator writeStartObject() {
     context.prepareForValue();
     context = new ObjectContext(context);
     return this;

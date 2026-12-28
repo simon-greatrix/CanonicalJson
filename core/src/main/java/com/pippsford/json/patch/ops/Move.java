@@ -127,6 +127,27 @@ public class Move extends PatchOperation {
   }
 
 
+  /**
+   * Create a copy of this operation that applies at a different location. The "path" and "from" locations are rebased independently, so if only one of
+   * them is equal to, or a descendant of, {@code oldBase}, only that one is changed.
+   *
+   * @param oldBase the base to replace
+   * @param newBase the replacement base
+   *
+   * @return the rebased operation, or this if it is unchanged
+   */
+  @Nonnull
+  @Override
+  public Move rebase(@Nonnull String oldBase, @Nonnull String newBase) {
+    String newPath = rebasePath(getPath(), oldBase, newBase);
+    String newFrom = rebasePath(from, oldBase, newBase);
+    if (newPath.equals(getPath()) && newFrom.equals(from)) {
+      return this;
+    }
+    return new Move(newPath, newFrom);
+  }
+
+
   @Nonnull
   @Override
   public CJObject toJsonObject() {
@@ -135,6 +156,13 @@ public class Move extends PatchOperation {
         .add("path", getPath())
         .add("from", from)
         .build();
+  }
+
+
+  @Nonnull
+  @Override
+  protected Move withPath(@Nonnull String newPath) {
+    return new Move(newPath, from);
   }
 
 }

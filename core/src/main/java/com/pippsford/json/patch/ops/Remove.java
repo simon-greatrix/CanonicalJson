@@ -57,4 +57,11 @@ public class Remove extends PatchOperation {
         .build();
   }
 
+
+  @Nonnull
+  @Override
+  protected Remove withPath(@Nonnull String newPath) {
+    return new Remove(newPath);
+  }
+
 }
