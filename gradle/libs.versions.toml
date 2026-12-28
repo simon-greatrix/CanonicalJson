@@ -6,8 +6,6 @@ com-github-spotbugs-annotations = "4.10.3"
 jakarta-annotation-api = "3.0.0"
 jakarta-json-api = "2.1.3"
 org-junit-jupiter = "6.1.3"
-org-mockito-junit-jupiter = "5.23.0"
-org-springframework-boot = "4.2.0"
 tools-jackson-core = "3.3.0"
 org-mockito-core = "5.25.0"
 

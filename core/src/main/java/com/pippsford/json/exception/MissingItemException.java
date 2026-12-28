@@ -23,35 +23,8 @@ public class MissingItemException extends NullPointerException {
   /** The expected types. */
   private final Set<ValueType> expected;
 
-  /** The array index that was accessed. */
-  private final int index;
-
   /** The object key that was accessed. */
   private final String key;
-
-
-  /**
-   * New instance.
-   *
-   * @param index the index that was missing
-   */
-  public MissingItemException(int index) {
-    this(index, ALL);
-  }
-
-
-  /**
-   * New instance.
-   *
-   * @param index    the index that was missing
-   * @param expected the expected type
-   */
-  public MissingItemException(int index, ValueType expected) {
-    super(String.format(MESSAGE, index, expected));
-    this.index = index;
-    key = null;
-    this.expected = Collections.unmodifiableSet(EnumSet.of(expected));
-  }
 
 
   /**
@@ -72,23 +45,8 @@ public class MissingItemException extends NullPointerException {
    */
   public MissingItemException(String key, ValueType expected) {
     super(String.format(MESSAGE, key, expected));
-    index = -1;
     this.key = key;
     this.expected = Collections.unmodifiableSet(EnumSet.of(expected));
-  }
-
-
-  /**
-   * New instance.
-   *
-   * @param index    the index that was missing
-   * @param expected the expected type
-   */
-  public MissingItemException(int index, Set<ValueType> expected) {
-    super(String.format(MESSAGE, index, expected));
-    this.index = index;
-    key = null;
-    this.expected = Collections.unmodifiableSet(EnumSet.copyOf(expected));
   }
 
 
@@ -100,7 +58,6 @@ public class MissingItemException extends NullPointerException {
    */
   public MissingItemException(String key, Set<ValueType> expected) {
     super(String.format(MESSAGE, CJString.format(key), expected));
-    index = -1;
     this.key = key;
     this.expected = Collections.unmodifiableSet(EnumSet.copyOf(expected));
   }
@@ -113,16 +70,6 @@ public class MissingItemException extends NullPointerException {
    */
   public Set<ValueType> getExpected() {
     return expected;
-  }
-
-
-  /**
-   * Get the index where item ought to have been encountered.
-   *
-   * @return the index (or -1 if the item was in a JSON Object)
-   */
-  public int getIndex() {
-    return index;
   }
 
 

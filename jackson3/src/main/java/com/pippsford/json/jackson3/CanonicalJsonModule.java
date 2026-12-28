@@ -29,7 +29,7 @@ import tools.jackson.databind.module.SimpleModule;
 public class CanonicalJsonModule extends SimpleModule {
 
   /** The version of the library. */
-  public static final Version LIBRARY_VERSION = VersionUtil.parseVersion("1.0", "com.pippsford", "canonical-json");
+  public static final Version LIBRARY_VERSION = VersionUtil.parseVersion("4.0", "com.pippsford", "canonical-json-jackson3");
 
 
   /**

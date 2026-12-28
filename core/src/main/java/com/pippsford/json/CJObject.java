@@ -879,7 +879,8 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
   @Nullable
   @Override
   public Entry<String, JsonValue> firstEntry() {
-    return new MyEntry(myMap.firstEntry());
+    Entry<String, Canonical> entry = myMap.firstEntry();
+    return entry != null ? new MyEntry(entry) : null;
   }
 
 
@@ -893,7 +894,8 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
   @Nullable
   @Override
   public Entry<String, JsonValue> floorEntry(@Nonnull String key) {
-    return new MyEntry(myMap.floorEntry(key));
+    Entry<String, Canonical> entry = myMap.floorEntry(key);
+    return entry != null ? new MyEntry(entry) : null;
   }
 
 
@@ -1221,7 +1223,7 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
   @Override
   @Nullable
   public CJArray getJsonArray(@Nonnull String name) {
-    return optional(CJArray.class, name);
+    return optJsonSafe(CJArray.class, ValueType.ARRAY, name);
   }
 
 
@@ -1237,6 +1239,7 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    */
   @Nullable
   public CJBoolean getJsonBoolean(@Nonnull String name) {
+    // We cannot use the standard optJsonSafe as there is no single value type for TRUE and FALSE.
     Canonical canonical = get(name);
     if (canonical == null) {
       return null;
@@ -1270,7 +1273,8 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
 
 
   /**
-   * Get a Canonical from this object. The value must exist.
+   * Get a Canonical from this object. In keeping with other {@code getJson} methods, this returns null. It is therefore equivalent to
+   * {@link #optCanonical(String)} .
    *
    * @param key the value's key
    *
@@ -1278,11 +1282,7 @@ public class CJObject implements NavigableMap<String, JsonValue>, JsonObject, CJ
    */
   @Nullable
   public Canonical getJsonValue(@Nonnull String key) {
-    Canonical canonical = get(key);
-    if (canonical == null) {
-      throw new MissingItemException(key);
-    }
-    return canonical;
+    return optCanonical(key);
   }
 
 

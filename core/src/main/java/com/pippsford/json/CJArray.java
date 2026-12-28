@@ -3,7 +3,6 @@ package com.pippsford.json;
 import com.pippsford.json.builder.ArrayBuilder;
 import com.pippsford.json.exception.BadIndexException;
 import com.pippsford.json.exception.IncorrectTypeException;
-import com.pippsford.json.exception.MissingItemException;
 import com.pippsford.json.io.Generator;
 import com.pippsford.json.primitive.CJBoolean;
 import com.pippsford.json.primitive.CJNull;
@@ -530,14 +529,6 @@ public class CJArray implements JsonArray, RandomAccess, CJStructure, Canonical 
   }
 
 
-  private void checkIndex(int index) {
-    int s = size();
-    if (index < 0 || s <= index) {
-      throw new BadIndexException(s - 1, index);
-    }
-  }
-
-
   @Override
   public void clear() {
     myList.clear();
@@ -607,8 +598,11 @@ public class CJArray implements JsonArray, RandomAccess, CJStructure, Canonical 
   @Nonnull
   @Override
   public Canonical get(int index) {
-    checkIndex(index);
-    return myList.get(index);
+    try {
+      return myList.get(index);
+    } catch (IndexOutOfBoundsException e) {
+      throw new BadIndexException(myList.size() - 1, index);
+    }
   }
 
 
@@ -703,10 +697,7 @@ public class CJArray implements JsonArray, RandomAccess, CJStructure, Canonical 
    */
   @Nonnull
   public BigDecimal getBigDecimal(int index) {
-    Number n = require(Number.class, ValueType.NUMBER, index);
-    BigDecimal value = Canonical.toBigDecimal(n);
-    assert value != null;
-    return value;
+    return getJsonNumber(index).bigDecimalValue();
   }
 
 
@@ -755,10 +746,7 @@ public class CJArray implements JsonArray, RandomAccess, CJStructure, Canonical 
    */
   @Nonnull
   public BigInteger getBigInteger(int index) {
-    Number n = require(Number.class, ValueType.NUMBER, index);
-    BigInteger value = Canonical.toBigInteger(n);
-    assert value != null;
-    return value;
+    return getJsonNumber(index).bigIntegerValue();
   }
 
 
@@ -797,7 +785,6 @@ public class CJArray implements JsonArray, RandomAccess, CJStructure, Canonical 
    * @return the Boolean
    */
   public boolean getBoolean(int index) {
-    checkIndex(index);
     JsonValue canonical = get(index);
     Object value = Canonical.getValue(canonical);
     if (value instanceof Boolean) {
@@ -849,15 +836,15 @@ public class CJArray implements JsonArray, RandomAccess, CJStructure, Canonical 
 
 
   /**
-   * Get a double from the array.
+   * Get a double from the array. Note: This method handles the String representations for positive infinity, negative infinity and not-a-number, returning
+   * the appropriate double representation.
    *
    * @param index the values index in the array
    *
    * @return the double
    */
   public double getDouble(int index) {
-    checkIndex(index);
-    JsonValue primitive = get(index);
+    Canonical primitive = get(index);
     Double d = CJNumber.toDouble(primitive);
     if (d != null) {
       return d;
@@ -912,7 +899,7 @@ public class CJArray implements JsonArray, RandomAccess, CJStructure, Canonical 
    */
   @Override
   public int getInt(int index) {
-    return require(Number.class, ValueType.NUMBER, index).intValue();
+    return getJsonNumber(index).intValue();
   }
 
 
@@ -1001,8 +988,7 @@ public class CJArray implements JsonArray, RandomAccess, CJStructure, Canonical 
    * @return the long
    */
   public long getLong(int index) {
-    Number n = require(Number.class, ValueType.NUMBER, index);
-    return n.longValue();
+    return getJsonNumber(index).longValue();
   }
 
 
@@ -1263,11 +1249,8 @@ public class CJArray implements JsonArray, RandomAccess, CJStructure, Canonical 
    */
   @Nullable
   public Double optDouble(int index) {
-    if (index < 0 || size() <= index) {
-      return null;
-    }
-    JsonValue p = get(index);
-    return CJNumber.toDouble(p);
+    Canonical p = optValue(index);
+    return (p != null) ? CJNumber.toDouble(p) : null;
   }
 
 
@@ -1411,8 +1394,11 @@ public class CJArray implements JsonArray, RandomAccess, CJStructure, Canonical 
   @Nonnull
   @Override
   public Canonical remove(int index) {
-    checkIndex(index);
-    return myList.remove(index);
+    try {
+      return myList.remove(index);
+    } catch (IndexOutOfBoundsException e) {
+      throw new BadIndexException(size() - 1, index);
+    }
   }
 
 
@@ -1452,8 +1438,7 @@ public class CJArray implements JsonArray, RandomAccess, CJStructure, Canonical 
 
 
   private <T> T require(@Nonnull Class<T> clazz, @Nonnull ValueType type, int index) {
-    checkIndex(index);
-    Canonical canonical = myList.get(index);
+    Canonical canonical = get(index);
     Object value = canonical.getValue();
     if (clazz.isInstance(value)) {
       return clazz.cast(value);
@@ -1463,10 +1448,7 @@ public class CJArray implements JsonArray, RandomAccess, CJStructure, Canonical 
 
 
   private <T> T requireJson(@Nonnull Class<T> clazz, @Nonnull ValueType type, int index) {
-    if (index < 0 || size() <= index) {
-      throw new MissingItemException(index, type);
-    }
-    Canonical canonical = myList.get(index);
+    Canonical canonical = get(index);
     if (clazz.isInstance(canonical)) {
       return clazz.cast(canonical);
     }

@@ -12,8 +12,6 @@ import org.junit.jupiter.api.Test;
 
 public class MissingItemExceptionTest {
 
-  CJArray array;
-
   CJObject object;
 
 
@@ -26,18 +24,6 @@ public class MissingItemExceptionTest {
     object.put("string", "text");
     object.put("number", 123);
     object.put("object", new CJObject());
-
-    array = new CJArray();
-    array.addAll(object.values());
-  }
-
-
-  @Test
-  public void testArray() {
-    BadIndexException e = assertThrows(BadIndexException.class, () -> array.getString(-5));
-
-    assertEquals(-5, e.getIndex());
-    assertEquals(array.size() - 1, e.getMax());
   }
 
 
@@ -45,7 +31,6 @@ public class MissingItemExceptionTest {
   public void testObject() {
     MissingItemException e = assertThrows(MissingItemException.class, () -> object.getString("missing"));
 
-    assertEquals(-1, e.getIndex());
     assertEquals("missing", e.getKey());
     assertEquals(EnumSet.of(ValueType.STRING), e.getExpected());
   }

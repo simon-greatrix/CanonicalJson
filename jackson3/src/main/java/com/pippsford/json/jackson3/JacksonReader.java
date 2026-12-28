@@ -78,7 +78,7 @@ public class JacksonReader implements JsonReader {
    *
    * @param jsonParser Jackson parser to read from
    */
-  public JacksonReader(@Nullable JsonParser jsonParser) {
+  public JacksonReader(@Nonnull JsonParser jsonParser) {
     this.jsonParser = jsonParser;
   }
 
